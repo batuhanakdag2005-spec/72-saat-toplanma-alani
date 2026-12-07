@@ -4,10 +4,16 @@
 
 ## Nasıl Açılır?
 
-Bu proje düz HTML, CSS ve JavaScript ile yazılmıştır. Kurulum veya derleme (build) adımı gerektirmez.
+Oyun ES modülleri (`<script type="module">`) kullandığı için `index.html` dosyasına doğrudan çift tıklamak (`file://`) tarayıcı güvenlik kuralları nedeniyle modülleri yüklemez. Bu yüzden oyunun yerel bir sunucu üzerinden açılması gerekir.
 
-1. Klasördeki `index.html` dosyasına çift tıklayın veya dosyanın yolunu tarayıcınızda açın.
-2. Tüm özellikler doğrudan tarayıcıda çalışır.
+1. Proje klasöründe Windows PowerShell açın ve şu komutu çalıştırın:
+
+```powershell
+npx.cmd http-server -p 8000 -c-1
+```
+
+2. Tarayıcıda `http://localhost:8000` adresini açın.
+3. Sunucuyu durdurmak için PowerShell penceresinde `Ctrl+C` tuşlarına basın.
 
 ## Proje Notu
 

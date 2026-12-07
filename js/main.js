@@ -1,70 +1,69 @@
-// Şarj değerini tek merkezde tutuyoruz ki metin ve çubuk her zaman eşleşsin.
-const INITIAL_BATTERY = 15;
+import { BATTERY_COSTS, spendBattery } from "./core/battery.js";
+import { clearMessage, initHud, setHint, showMessage } from "./core/hud.js";
+import { createEngine } from "./core/engine.js";
+import { createControls } from "./core/controls.js";
+import { createTestRoomScene } from "./scenes/testRoom3d.js";
 
-const gameState = {
-  battery: INITIAL_BATTERY
-};
+let isGameStarted = false;
 
-function renderBattery() {
-  const batteryText = document.getElementById("battery-text");
-  const batteryFill = document.getElementById("battery-fill");
+function startGame() {
+  if (isGameStarted) {
+    return;
+  }
+  isGameStarted = true;
 
-  if (!batteryText || !batteryFill) {
+  const startScreen = document.getElementById("start-screen");
+  const gameView = document.getElementById("game-view");
+  const canvas = document.getElementById("game-canvas");
+  const pauseOverlay = document.getElementById("pause-overlay");
+  const resumeButton = document.getElementById("resume-button");
+  const pauseNote = document.getElementById("pause-note");
+
+  if (!startScreen || !gameView || !canvas || !pauseOverlay || !resumeButton) {
     return;
   }
 
-  batteryText.textContent = "Şarj: %" + gameState.battery;
-  batteryFill.style.width = gameState.battery + "%";
-}
+  startScreen.hidden = true;
+  gameView.hidden = false;
+  document.body.classList.add("in-game");
 
-function spendBattery(amount) {
-  gameState.battery = Math.max(0, gameState.battery - amount);
-  renderBattery();
-}
+  setHint("WASD: yürü · Fare: bak · Esc: duraklat");
+  showMessage("Başlamak için ekrana tıkla", { persistent: true });
 
-function showScreen(screenId) {
-  const screenIds = ["start-screen", "house-scene", "neighborhood-placeholder"];
-  for (let i = 0; i < screenIds.length; i += 1) {
-    const el = document.getElementById(screenIds[i]);
-    if (el) {
-      el.hidden = screenIds[i] !== screenId;
-    }
-  }
-}
-
-function handleStartClick() {
-  showScreen("house-scene");
-
-  const houseTitle = document.getElementById("house-title");
-  if (houseTitle) {
-    houseTitle.focus();
-  }
-}
-
-function handleLeaveHouse(correctCount) {
-  const summaryEl = document.getElementById("house-summary-count");
-  if (summaryEl) {
-    summaryEl.textContent = "Çantadaki doğru eşya sayısı: " + correctCount + "/10";
-  }
-
-  showScreen("neighborhood-placeholder");
-
-  const neighborhoodTitle = document.getElementById("neighborhood-title");
-  if (neighborhoodTitle) {
-    neighborhoodTitle.focus();
-  }
-}
-
-document.addEventListener("DOMContentLoaded", function () {
-  renderBattery();
-
-  initHouseScene({
-    onSpendBattery: spendBattery,
-    onLeaveHouse: handleLeaveHouse
+  const engine = createEngine(canvas);
+  const testScene = createTestRoomScene({
+    spendBattery,
+    showMessage,
+    flashlightCost: BATTERY_COSTS.FLASHLIGHT_ROOM
   });
+
+  const controls = createControls({
+    camera: testScene.camera,
+    canvas,
+    pauseOverlay,
+    resumeButton,
+    pauseNote,
+    bounds: testScene.bounds,
+    onFirstLock: clearMessage,
+    onPause: engine.stop,
+    onResume: engine.start
+  });
+
+  engine.setScene(testScene, controls.update);
+  engine.start();
+}
+
+function init() {
+  initHud();
 
   const startButton = document.getElementById("start-button");
   if (startButton) {
-    startButton.addEventListener("click", handleStartClick);
+    startButton.addEventListener("click", startGame);
   }
-});
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", init);
+} else {
+  init();
+}

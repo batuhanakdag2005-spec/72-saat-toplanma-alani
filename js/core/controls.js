@@ -1,0 +1,202 @@
+import { PointerLockControls } from "three/addons/controls/PointerLockControls.js";
+
+const EYE_HEIGHT = 1.6;
+const WALK_SPEED = 3.0;
+const LOCK_ERROR_TEXT = "Fare kilidi alınamadı. Tekrar 'Devam et' düğmesine bas.";
+
+export function createControls({
+  camera,
+  canvas,
+  pauseOverlay,
+  resumeButton,
+  pauseNote,
+  bounds,
+  onPause,
+  onResume,
+  onFirstLock
+}) {
+  const pointerLock = new PointerLockControls(camera, canvas);
+  const pressedKeys = new Set();
+  let hasLockedOnce = false;
+
+  function clearKeys() {
+    pressedKeys.clear();
+  }
+
+  function setPauseNote(text) {
+    if (!pauseNote) {
+      return;
+    }
+
+    if (!text) {
+      pauseNote.textContent = "";
+      pauseNote.hidden = true;
+      return;
+    }
+
+    pauseNote.textContent = text;
+    pauseNote.hidden = false;
+  }
+
+  function showPauseOverlay() {
+    if (pauseOverlay) {
+      pauseOverlay.hidden = false;
+    }
+    if (resumeButton) {
+      resumeButton.focus();
+    }
+  }
+
+  function hidePauseOverlay() {
+    if (pauseOverlay) {
+      pauseOverlay.hidden = true;
+    }
+    setPauseNote("");
+  }
+
+  function requestLock() {
+    if (pointerLock.isLocked) {
+      return;
+    }
+
+    try {
+      pointerLock.lock();
+    } catch (_error) {
+      handlePointerLockError();
+    }
+  }
+
+  function handleCanvasClick() {
+    if (pauseOverlay && !pauseOverlay.hidden) {
+      return;
+    }
+    requestLock();
+  }
+
+  function handleResumeClick() {
+    setPauseNote("");
+    requestLock();
+  }
+
+  function handleLock() {
+    hidePauseOverlay();
+    if (!hasLockedOnce) {
+      hasLockedOnce = true;
+      if (typeof onFirstLock === "function") {
+        onFirstLock();
+      }
+    }
+    if (typeof onResume === "function") {
+      onResume();
+    }
+  }
+
+  function handleUnlock() {
+    clearKeys();
+    if (typeof onPause === "function") {
+      onPause();
+    }
+    showPauseOverlay();
+  }
+
+  function handlePointerLockError() {
+    clearKeys();
+    if (typeof onPause === "function") {
+      onPause();
+    }
+    setPauseNote(LOCK_ERROR_TEXT);
+    showPauseOverlay();
+  }
+
+  function handleVisibilityChange() {
+    if (!document.hidden) {
+      return;
+    }
+
+    clearKeys();
+    if (typeof onPause === "function") {
+      onPause();
+    }
+    showPauseOverlay();
+
+    if (pointerLock.isLocked) {
+      pointerLock.unlock();
+    }
+  }
+
+  function handleKeyDown(event) {
+    pressedKeys.add(event.code);
+  }
+
+  function handleKeyUp(event) {
+    pressedKeys.delete(event.code);
+  }
+
+  function update(dt) {
+    if (!pointerLock.isLocked) {
+      return;
+    }
+
+    let forward = 0;
+    let right = 0;
+
+    if (pressedKeys.has("KeyW") || pressedKeys.has("ArrowUp")) {
+      forward += 1;
+    }
+    if (pressedKeys.has("KeyS") || pressedKeys.has("ArrowDown")) {
+      forward -= 1;
+    }
+    if (pressedKeys.has("KeyD") || pressedKeys.has("ArrowRight")) {
+      right += 1;
+    }
+    if (pressedKeys.has("KeyA") || pressedKeys.has("ArrowLeft")) {
+      right -= 1;
+    }
+
+    if (forward !== 0 || right !== 0) {
+      const length = Math.hypot(forward, right);
+      const step = WALK_SPEED * dt;
+      pointerLock.moveForward((forward / length) * step);
+      pointerLock.moveRight((right / length) * step);
+    }
+
+    if (bounds) {
+      camera.position.x = Math.min(bounds.maxX, Math.max(bounds.minX, camera.position.x));
+      camera.position.z = Math.min(bounds.maxZ, Math.max(bounds.minZ, camera.position.z));
+    }
+    camera.position.y = EYE_HEIGHT;
+  }
+
+  function dispose() {
+    clearKeys();
+    window.removeEventListener("keydown", handleKeyDown);
+    window.removeEventListener("keyup", handleKeyUp);
+    window.removeEventListener("blur", clearKeys);
+    document.removeEventListener("visibilitychange", handleVisibilityChange);
+    document.removeEventListener("pointerlockerror", handlePointerLockError);
+    canvas.removeEventListener("click", handleCanvasClick);
+    if (resumeButton) {
+      resumeButton.removeEventListener("click", handleResumeClick);
+    }
+    pointerLock.removeEventListener("lock", handleLock);
+    pointerLock.removeEventListener("unlock", handleUnlock);
+    pointerLock.dispose();
+  }
+
+  window.addEventListener("keydown", handleKeyDown);
+  window.addEventListener("keyup", handleKeyUp);
+  window.addEventListener("blur", clearKeys);
+  document.addEventListener("visibilitychange", handleVisibilityChange);
+  document.addEventListener("pointerlockerror", handlePointerLockError);
+  canvas.addEventListener("click", handleCanvasClick);
+  if (resumeButton) {
+    resumeButton.addEventListener("click", handleResumeClick);
+  }
+  pointerLock.addEventListener("lock", handleLock);
+  pointerLock.addEventListener("unlock", handleUnlock);
+
+  return {
+    update,
+    dispose
+  };
+}

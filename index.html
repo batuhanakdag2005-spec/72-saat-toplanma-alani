@@ -5,10 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>72 Saat: Toplanma Alanı</title>
   <link rel="stylesheet" href="css/style.css">
-  <!-- file:// üzerinden de sorunsuz çalışması için modül yerine defer kullanıyoruz -->
-  <script src="js/houseData.js" defer></script>
-  <script src="js/house.js" defer></script>
-  <script src="js/main.js" defer></script>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module" src="js/main.js"></script>
 </head>
 <body>
   <header class="top-bar">
@@ -31,40 +36,17 @@
       </div>
     </section>
 
-    <section id="house-scene" class="house-scene" aria-labelledby="house-title" hidden>
-      <div class="house-header">
-        <h1 id="house-title" class="house-title" tabindex="-1">Ev Sahnesi: Çantayı Hazırla</h1>
-        <p class="house-intro">Odaları gez ve çantana en fazla 10 eşya seç.</p>
-      </div>
-
-      <nav class="room-nav" aria-label="Odalar">
-        <div id="room-list" class="room-list"></div>
-      </nav>
-
-      <div id="house-feedback" class="house-feedback feedback-neutral" role="status" aria-live="polite">
-        <p class="feedback-text">Başlamak için bir odadaki eşyaya tıkla.</p>
-      </div>
-
-      <div class="house-layout">
-        <div class="items-panel">
-          <h2 class="panel-title">Odadaki Eşyalar</h2>
-          <div id="item-list" class="item-list"></div>
+    <section id="game-view" class="game-view" aria-label="Oyun alanı" hidden>
+      <canvas id="game-canvas" class="game-canvas"></canvas>
+      <p id="hud-hint" class="hud-hint"></p>
+      <p id="hud-message" class="hud-message" role="status" aria-live="polite" hidden></p>
+      <div id="pause-overlay" class="pause-overlay" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+        <div class="pause-card">
+          <h2 id="pause-title" class="pause-title">Duraklatıldı</h2>
+          <p id="pause-note" class="pause-note" role="status" aria-live="polite" hidden></p>
+          <button id="resume-button" class="start-button" type="button">Devam et</button>
         </div>
-
-        <aside class="bag-panel" aria-labelledby="bag-count">
-          <h2 id="bag-count" class="panel-title bag-count">Çanta: 0/10</h2>
-          <p id="bag-empty" class="bag-empty">Henüz çantaya eşya eklenmedi.</p>
-          <ul id="bag-items" class="bag-items"></ul>
-          <div class="bag-actions">
-            <button id="leave-house-button" class="leave-button" type="button">Evden çık</button>
-          </div>
-        </aside>
       </div>
-    </section>
-
-    <section id="neighborhood-placeholder" class="start-card" aria-labelledby="neighborhood-title" hidden>
-      <h1 id="neighborhood-title" class="game-title" tabindex="-1">Mahalle sahnesi yakında</h1>
-      <p id="house-summary-count" class="game-subtitle"></p>
     </section>
   </main>
 </body>
