@@ -2,7 +2,7 @@ import { BATTERY_COSTS, spendBattery } from "./core/battery.js";
 import { clearMessage, initHud, setHint, showMessage } from "./core/hud.js";
 import { createEngine } from "./core/engine.js";
 import { createControls } from "./core/controls.js";
-import { createTestRoomScene } from "./scenes/testRoom3d.js";
+import { createHouseScene } from "./scenes/house3d.js";
 
 let isGameStarted = false;
 
@@ -30,26 +30,47 @@ function startGame() {
   setHint("WASD: yürü · Fare: bak · Esc: duraklat");
   showMessage("Başlamak için ekrana tıkla", { persistent: true });
 
+  let hasLockedOnce = false;
+  let pendingMessage = null;
+
+  // İlk fare kilidine kadar "ekrana tıkla" mesajını ezmeden son sahne mesajını bekletir.
+  function showSceneMessage(text, options) {
+    if (!hasLockedOnce) {
+      pendingMessage = { text, options };
+      return;
+    }
+    showMessage(text, options);
+  }
+
+  function handleFirstLock() {
+    hasLockedOnce = true;
+    clearMessage();
+    if (pendingMessage) {
+      showMessage(pendingMessage.text, pendingMessage.options);
+      pendingMessage = null;
+    }
+  }
+
   const engine = createEngine(canvas);
-  const testScene = createTestRoomScene({
+  const houseScene = createHouseScene({
     spendBattery,
-    showMessage,
+    showMessage: showSceneMessage,
     flashlightCost: BATTERY_COSTS.FLASHLIGHT_ROOM
   });
 
   const controls = createControls({
-    camera: testScene.camera,
+    camera: houseScene.camera,
     canvas,
     pauseOverlay,
     resumeButton,
     pauseNote,
-    bounds: testScene.bounds,
-    onFirstLock: clearMessage,
+    isWalkable: houseScene.isWalkable,
+    onFirstLock: handleFirstLock,
     onPause: engine.stop,
     onResume: engine.start
   });
 
-  engine.setScene(testScene, controls.update);
+  engine.setScene(houseScene, controls.update);
   engine.start();
 }
 

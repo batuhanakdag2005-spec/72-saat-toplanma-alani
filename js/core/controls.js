@@ -10,7 +10,7 @@ export function createControls({
   pauseOverlay,
   resumeButton,
   pauseNote,
-  bounds,
+  isWalkable,
   onPause,
   onResume,
   onFirstLock
@@ -153,6 +153,9 @@ export function createControls({
       right -= 1;
     }
 
+    const oldX = camera.position.x;
+    const oldZ = camera.position.z;
+
     if (forward !== 0 || right !== 0) {
       const length = Math.hypot(forward, right);
       const step = WALK_SPEED * dt;
@@ -160,9 +163,18 @@ export function createControls({
       pointerLock.moveRight((right / length) * step);
     }
 
-    if (bounds) {
-      camera.position.x = Math.min(bounds.maxX, Math.max(bounds.minX, camera.position.x));
-      camera.position.z = Math.min(bounds.maxZ, Math.max(bounds.minZ, camera.position.z));
+    const newX = camera.position.x;
+    const newZ = camera.position.z;
+
+    if (typeof isWalkable === "function" && !isWalkable(newX, newZ)) {
+      if (isWalkable(newX, oldZ)) {
+        camera.position.z = oldZ;
+      } else if (isWalkable(oldX, newZ)) {
+        camera.position.x = oldX;
+      } else {
+        camera.position.x = oldX;
+        camera.position.z = oldZ;
+      }
     }
     camera.position.y = EYE_HEIGHT;
   }

@@ -4,7 +4,7 @@
 Hedefler: **iç hedef 18 Aralık (Cuma)**, kayabilir: **20 Aralık (Pazar)**, **sert sınır 23 Aralık (Çarşamba)**.
 **Sınav:** 8 Aralık Salı. O gün iş yok, 7'si ve 9'u hafif başlar.
 
-Teknoloji: HTML/CSS/JS **ES modules** + **Three.js 0.187.0** (importmap, jsDelivr). Derleme/npm yok. Yerel test: **Cursor Live Server** (yedek: `py -m http.server 8000`). Yayın: GitHub Pages. Ayrıntı: `AGENTS.md`, hikâye ve kurallar: `KURGU.md`.
+Teknoloji: HTML/CSS/JS **ES modules** + **Three.js 0.187.0** (importmap, jsDelivr). Derleme/npm yok. Yerel test: `npx.cmd http-server -p 8000 -c-1` (`http://localhost:8000`). Yayın: GitHub Pages. Ayrıntı: `AGENTS.md`, hikâye ve kurallar: `KURGU.md`.
 
 **Süre notu:** Hedef oynanış 10–15 dk; gerçekçi tahmin 5–10 dk. Yeni harita eklemek yerine eşya aramayı biraz zorlaştırmak daha ucuz.
 
@@ -13,7 +13,7 @@ Teknoloji: HTML/CSS/JS **ES modules** + **Three.js 0.187.0** (importmap, jsDeliv
 1. Proje klasöründe ol (`cd C:\Users\batuhan\Documents\72-saat-toplanma-alani`), `agy --mode=plan`.
 2. İngilizce prompt'u yapıştır, **planı bana at**, birlikte kontrol edelim.
 3. `accept-edits` (asla `auto`). Planı onayla. agy **git çalıştırmaz**.
-4. Live Server ile dene (`http://127.0.0.1:5500`), F12 konsolunda kırmızı hata var mı bak.
+4. Yerel sunucuda dene (`npx.cmd http-server -p 8000 -c-1`, `http://localhost:8000`), F12 konsolunda kırmızı hata var mı bak.
 5. Çalışıyorsa `git add` / `commit` / `push` (komutları ben veririm). **`C:\Users\batuhan` içinde `git add .` yapma.**
 
 **Kural:** Her faz sonunda **çalışan bir çıktı** olur. Çalışmıyorsa bir sonraki faza geçilmez.
@@ -23,9 +23,9 @@ Teknoloji: HTML/CSS/JS **ES modules** + **Three.js 0.187.0** (importmap, jsDeliv
 ### 7 Aralık (Pazartesi) — en fazla 30–45 dk
 - 2D prototip commit'li ve `v0-2d-prototype` etiketli (**yapıldı**).
 - Yeni `AGENTS.md`, `KURGU.md`, `PLAN.md` repoya kopyalanır ve commit'lenir (`PROMPT-3D-STEP1.md` Bölüm 1).
-- Cursor'a **Live Server** kurulur.
+- Yerel sunucu (`npx.cmd http-server -p 8000 -c-1`) ile çalışma doğrulanır.
 - Şarj ekonomisini (`KURGU.md` §4) ve puanı (§7) oku; itirazın varsa yaz.
-- **Çıktı:** repoda güncel dokümanlar, Live Server hazır.
+- **Çıktı:** repoda güncel dokümanlar, yerel sunucu (`http://localhost:8000`) hazır.
 
 ### 8 Aralık (Salı) — SINAV
 - İş yok. İstersen yalnızca başlangıç noktası ve e-Devlet'te görünen toplanma alanının **adını** yaz (ev adresi yazma).
@@ -34,7 +34,7 @@ Teknoloji: HTML/CSS/JS **ES modules** + **Three.js 0.187.0** (importmap, jsDeliv
 
 ### 9 Aralık (Çarşamba) — Adım 1: 3D temel + test odası
 - Prompt: `PROMPT-3D-STEP1.md`. Modüllere geçiş, importmap, `core/` dosyaları, test odası, Esc duraklatma.
-- **Çıktı:** Live Server'da Başla → 3D oda, WASD + fare, Esc/"Devam et", şarj %15 → %14 (bir kez).
+- **Çıktı:** `http://localhost:8000` üzerinde Başla → 3D oda, WASD + fare, Esc/"Devam et", şarj %15 → %14 (bir kez).
 - Küçük **GitHub Pages denemesi:** https üzerinde de açılıyor mu (importmap/CDN riski erken yakalanır).
 
 ### 10 Aralık (Perşembe) — Adım 2: 2 odalı ev iskeleti
@@ -80,7 +80,7 @@ Teknoloji: HTML/CSS/JS **ES modules** + **Three.js 0.187.0** (importmap, jsDeliv
 - **Çıktı:** 10 dakikalık baştan sona temiz oynanış.
 
 ### 18 Aralık (Cuma) — İç hedef: README + Pages
-- README: ne olduğu, kontroller, **yerel çalıştırma (Live Server / python)**, AFAD kaynakları, oyun tasarımı ile AFAD ayrımı, varsa varlık lisansları, fotoğraf kredisi, masaüstü uyarısı, ders bilgisi.
+- README: ne olduğu, kontroller, **yerel çalıştırma (`npx.cmd http-server -p 8000 -c-1` / `http://localhost:8000`)**, AFAD kaynakları, oyun tasarımı ile AFAD ayrımı, varsa varlık lisansları, fotoğraf kredisi, masaüstü uyarısı, ders bilgisi.
 - GitHub Pages canlı linki gizli pencerede dene. Burada "bitti" demek ideal.
 
 ## Faz 4 — Tampon (19–23 Aralık)
@@ -104,7 +104,7 @@ Asla kesilmez: AFAD içerik dosyası ve kaynaklar, tek şarj kaynağı, 14 eşya
 
 | Risk | Önlem |
 |------|-------|
-| Modüller `file://` ile açılmıyor | Live Server; README'de yaz; 9 Aralık'ta Pages testi |
+| Modüller `file://` ile açılmıyor | `npx.cmd http-server -p 8000 -c-1` (`http://localhost:8000`); README'de yaz; 9 Aralık'ta Pages testi |
 | CDN'e erişilemez (okul ağı) | Teslim öncesi gerekirse Three.js'in yerel kopyası (aynı sürüm); yalnızca gerekirse sorarız |
 | Fare kilidi (PointerLock) Esc sonrası hemen alınamıyor | "Devam et" düğmesine tıklama kullanıcı hareketidir; ekran açık kalır |
 | Fotoğraflar geç gelir | Sokak fazı kayar; tampon günleri kullanılır, kesme listesi 1 ve 4 |

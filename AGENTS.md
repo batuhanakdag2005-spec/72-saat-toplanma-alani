@@ -64,7 +64,7 @@ Game-design text (battery costs, phone messages, score) is **not AFAD**. Never p
 ```
 
 - The import map comes before any module script.
-- **Local testing:** browsers do not load ES modules from `file://`. Use Cursor's **Live Server** (`http://127.0.0.1:5500`) or fallback `py -m http.server 8000` (`http://localhost:8000`). Public host: **GitHub Pages** (https). Never tell the student to double-click `index.html`.
+- **Local testing:** browsers do not load ES modules from `file://`. Run `npx.cmd http-server -p 8000 -c-1` and open `http://localhost:8000` (no Python on this PC; Live Server is not used). Public host: **GitHub Pages** (https). Never tell the student to double-click `index.html`.
 - UI text is **Turkish**. Code identifiers (files, functions, CSS classes) are **English**. Comments are short, in simple Turkish.
 
 ## Folder structure

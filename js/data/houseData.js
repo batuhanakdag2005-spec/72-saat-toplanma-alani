@@ -1,23 +1,23 @@
 // Ev sahnesindeki 14 eşya ve resmi AFAD açıklamaları (content/esyalar-ve-kararlar.md).
-const HOUSE_ITEMS = [
+export const HOUSE_ITEMS = [
   {
     id: "icme-suyu",
     name: "İçme suyu",
-    room: "Mutfak",
+    room: "Salon-Mutfak",
     isCorrect: true,
     feedback: "Her bir aile üyesi düşünülerek yeterli içme suyu alınmalıdır."
   },
   {
     id: "konserve-kuru-meyve",
     name: "Konserve ve kuru meyve",
-    room: "Mutfak",
+    room: "Salon-Mutfak",
     isCorrect: true,
     feedback: "AFAD, afet çantasına yüksek kalorili, vitamin ve karbonhidrat içeren, su kaybını önleyen ve dayanıklı (çabuk bozulmayan) gıdalar konulmasını önerir. Bu gıdalara konserve ve kuru meyveler örnektir."
   },
   {
     id: "kimlik-belge-fotokopileri",
     name: "Kimlik ve önemli belge fotokopileri",
-    room: "Çalışma Odası",
+    room: "Yatak Odası",
     isCorrect: true,
     feedback: "Kimlik kartları, tapu, sigorta belgeleri ve Zorunlu Deprem Poliçesi gibi önemli belgelerin fotokopileri çantada bulunmalıdır."
   },
@@ -31,28 +31,28 @@ const HOUSE_ITEMS = [
   {
     id: "nakit-para",
     name: "Bir miktar nakit para",
-    room: "Antre",
+    room: "Salon-Mutfak",
     isCorrect: true,
     feedback: "Bir miktar nakit para, afetlerin olumsuz etkilerini daha kolay atlatmaya yardımcı olur."
   },
   {
     id: "ilk-yardim-cantasi",
     name: "İlk yardım çantası",
-    room: "Banyo",
+    room: "Yatak Odası",
     isCorrect: true,
     feedback: "Küçük yaralanmalarınız varsa bunları kendiniz giderebilirsiniz; bu nedenle afet çantasında ilk yardım çantası bulunmalıdır."
   },
   {
     id: "pilli-radyo-el-feneri",
     name: "Pilli radyo, el feneri ve yedek piller",
-    room: "Salon",
+    room: "Salon-Mutfak",
     isCorrect: true,
     feedback: "Pilli radyo, el feneri ve yedek piller çantaya eklenmelidir; dayanıklı ve uzun ömürlü pil seçilmelidir."
   },
   {
     id: "duduk-caki-makas",
     name: "Düdük, çakı ve küçük makas",
-    room: "Antre",
+    room: "Salon-Mutfak",
     isCorrect: true,
     feedback: "Çakı, düdük ve küçük makas, AFAD’ın afet çantasında önerdiği malzemelerdendir."
   },
@@ -66,28 +66,28 @@ const HOUSE_ITEMS = [
   {
     id: "hijyen-malzemeleri",
     name: "Hijyen malzemeleri (sabun, dezenfektan, ıslak mendil, tuvalet kâğıdı)",
-    room: "Banyo",
+    room: "Yatak Odası",
     isCorrect: true,
     feedback: "AFAD afet çantası listesinde hijyen malzemeleri arasında sabun ve dezenfektanlar, ıslak mendil ve tuvalet kâğıdı yer alır."
   },
   {
     id: "sac-kurutma-makinesi",
     name: "Saç kurutma makinesi",
-    room: "Banyo",
+    room: "Yatak Odası",
     isCorrect: false,
     feedback: "AFAD’ın afet çantası listesinde yer almıyor."
   },
   {
     id: "oyun-konsolu-tablet",
     name: "Oyun konsolu / tablet",
-    room: "Salon",
+    room: "Salon-Mutfak",
     isCorrect: false,
     feedback: "AFAD’ın afet çantası listesinde yer almıyor."
   },
   {
     id: "porselen-yemek-takimi",
     name: "Porselen yemek takımı",
-    room: "Mutfak",
+    room: "Salon-Mutfak",
     isCorrect: false,
     feedback: "AFAD’ın afet çantası listesinde yer almıyor."
   },
