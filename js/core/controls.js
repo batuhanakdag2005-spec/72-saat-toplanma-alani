@@ -11,6 +11,7 @@ export function createControls({
   resumeButton,
   pauseNote,
   isWalkable,
+  isUiPanelOpen,
   onPause,
   onResume,
   onFirstLock
@@ -66,7 +67,14 @@ export function createControls({
     }
   }
 
+  function isPanelOpen() {
+    return typeof isUiPanelOpen === "function" && isUiPanelOpen();
+  }
+
   function handleCanvasClick() {
+    if (isPanelOpen()) {
+      return;
+    }
     if (pauseOverlay && !pauseOverlay.hidden) {
       return;
     }
@@ -91,10 +99,21 @@ export function createControls({
     }
   }
 
+  function pause() {
+    clearKeys();
+    if (typeof onPause === "function") {
+      onPause();
+    }
+    showPauseOverlay();
+  }
+
   function handleUnlock() {
     clearKeys();
     if (typeof onPause === "function") {
       onPause();
+    }
+    if (isPanelOpen()) {
+      return;
     }
     showPauseOverlay();
   }
@@ -207,8 +226,18 @@ export function createControls({
   pointerLock.addEventListener("lock", handleLock);
   pointerLock.addEventListener("unlock", handleUnlock);
 
+  function releaseLock() {
+    if (pointerLock.isLocked) {
+      pointerLock.unlock();
+    }
+  }
+
   return {
     update,
-    dispose
+    dispose,
+    isLocked: () => pointerLock.isLocked,
+    releaseLock,
+    resumeLock: requestLock,
+    pause
   };
 }

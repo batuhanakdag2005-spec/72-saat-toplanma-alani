@@ -10,6 +10,7 @@ import {
   getRoomAt,
   isWalkable
 } from "./houseLayout.js";
+import { createHouseItems } from "./houseItems.js";
 
 const EXIT_DOOR_MESSAGE = "Kapı: çantanı hazırlamadan çıkamazsın (yakında)";
 
@@ -126,6 +127,14 @@ export function createHouseScene(context) {
     EXIT_DOOR.z + 0.3
   );
 
+  const items = createHouseItems({
+    scene,
+    camera,
+    context,
+    trackGeometry,
+    trackMaterial
+  });
+
   const visitedRooms = new Set();
   let isNearExitDoor = false;
 
@@ -147,9 +156,12 @@ export function createHouseScene(context) {
     } else if (isNearExitDoor && doorDistance > EXIT_DOOR.resetDistance) {
       isNearExitDoor = false;
     }
+
+    items.update();
   }
 
   function dispose() {
+    items.dispose();
     for (const geometry of geometries) {
       geometry.dispose();
     }
@@ -164,6 +176,7 @@ export function createHouseScene(context) {
     scene,
     camera,
     isWalkable,
+    setItemInRoom: items.setItemInRoom,
     update,
     dispose
   };

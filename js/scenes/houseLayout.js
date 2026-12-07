@@ -16,6 +16,31 @@ export const EXIT_DOOR = Object.freeze({
   resetDistance: 1.2
 });
 
+export const ITEM_SIZE = Object.freeze({
+  along: 0.5,
+  across: 0.28,
+  height: 0.4
+});
+
+export const ITEM_SPOTS = Object.freeze([
+  // Yatak Odası
+  Object.freeze({ id: "kimlik-belge-fotokopileri", x: -3.86, z: -1.2, along: "z" }),
+  Object.freeze({ id: "duzenli-ilaclar", x: -3.86, z: 1.2, along: "z" }),
+  Object.freeze({ id: "uyku-tulumu-battaniye", x: -2.8, z: -1.86, along: "x" }),
+  Object.freeze({ id: "ilk-yardim-cantasi", x: -1.2, z: -1.86, along: "x" }),
+  Object.freeze({ id: "hijyen-malzemeleri", x: -2.8, z: 1.86, along: "x" }),
+  Object.freeze({ id: "sac-kurutma-makinesi", x: -1.2, z: 1.86, along: "x" }),
+  Object.freeze({ id: "utu", x: -0.24, z: -1.4, along: "z" }),
+  // Salon-Mutfak
+  Object.freeze({ id: "icme-suyu", x: 0.24, z: 1.4, along: "z" }),
+  Object.freeze({ id: "konserve-kuru-meyve", x: 1.5, z: -1.86, along: "x" }),
+  Object.freeze({ id: "nakit-para", x: 3.4, z: -1.86, along: "x" }),
+  Object.freeze({ id: "duduk-caki-makas", x: 1.5, z: 1.86, along: "x" }),
+  Object.freeze({ id: "pilli-radyo-el-feneri", x: 3.4, z: 1.86, along: "x" }),
+  Object.freeze({ id: "porselen-yemek-takimi", x: 4.96, z: -1.2, along: "z" }),
+  Object.freeze({ id: "oyun-konsolu-tablet", x: 4.96, z: 1.2, along: "z" })
+]);
+
 export const ROOMS = Object.freeze([
   Object.freeze({
     id: "bedroom",
