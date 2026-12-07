@@ -1,135 +1,120 @@
 # AGENTS.md — 72 Saat: Toplanma Alanı
 
-Persistent project rules for Antigravity CLI (`agy`). This file has no YAML frontmatter. Antigravity loads it automatically from the repository root and keeps it always on.
+Persistent project rules for Antigravity CLI (`agy`). No YAML frontmatter. Loaded automatically from the repository root.
 
-Official references:
-
-- Rules: https://antigravity.google/docs/rules/
-- Skills: https://antigravity.google/docs/skills/
-- CLI modes: https://antigravity.google/docs/cli/modes/
-- Getting started: https://antigravity.google/docs/getting-started/
+References: Rules https://antigravity.google/docs/rules/ · CLI modes https://antigravity.google/docs/cli/modes/ · Three.js docs https://threejs.org/docs/ · Story, rules and room/phone design: `KURGU.md` · Schedule: `PLAN.md`
 
 ## Project summary
 
-**72 Saat: Toplanma Alanı** is a short earthquake-preparedness web game set in Taşdelen (Çekmeköy, Istanbul). A quake has just happened. The player's phone battery is at 15%, and they must reach their family at an assembly area.
+**72 Saat: Toplanma Alanı** is a short earthquake-preparedness game set in Taşdelen (Çekmeköy, Istanbul). It is a **first-person 3D browser game** (no character model) built with Three.js. A big quake happened, power is out, the player is at home, the family waits at the neighborhood assembly area, and the phone is at 15%. The player collects items, leaves the house, follows a route and reaches the family.
 
-Game flow (build in this order, one step at a time):
+Flow (build one step at a time; details in `KURGU.md`):
 
-1. **House scene:** The player moves room by room and picks 10 items. Each pick gets immediate right/wrong feedback based on official AFAD guidance.
-2. **Neighborhood route:** Three decision points on a simple illustrated Taşdelen scene (one clickable drawing or a Tiled scene — not Google Maps screenshots).
-3. **Result card:** A short summary of what the player packed, which decisions they made, and how much battery remains.
-4. **Real map:** A Leaflet + OpenStreetMap map showing `emergency=assembly_point` points, plus a link to the official e-Devlet AFAD assembly-area lookup. The page must say that OSM data may be incomplete and that **AFAD / e-Devlet is the official source**.
+1. **Start screen** (HTML): title, "Başla", battery text.
+2. **3D house:** small imaginary house with 2 rooms (Yatak Odası, Salon-Mutfak). Collect up to 10 of 14 items; each pick shows right/wrong feedback from official AFAD guidance.
+3. **3D neighborhood:** small simplified area inspired by a real Taşdelen route. **Route, layout, obstacles (1–2) and the alternative route are TBD** until the student sends photos. Do not invent street details.
+4. **Family reunion** scene, then a **score-based result screen**.
+5. Phone (T key): flashlight, simple in-game minimap, SMS, call. Battery economy is in `KURGU.md` §4 (confirmed by the student on 7 Dec 2026).
 
-Core mechanic: the 15% battery is real. Every meaningful action costs charge. If charge reaches 0%, the phone "dies" and the player should see a clear, calm consequence (for later implementation — do not invent this behavior until asked).
+Not in v1: real assembly-area map (Leaflet/OSM), NPC AI, combat, open world, multiplayer, mobile controls, character model. Sound is optional/out.
 
-This is a student project for a Web Design & Programming course. The author is a beginner (Java / OOP / Git basics; first real web project). Prefer the simplest solution that works. Explain changes in simple language.
+Student project for a Web Design & Programming course. The author is a beginner (Java / OOP / Git basics; first real web project). Prefer the simplest solution that works. Explain changes in simple language.
 
 ## What this project is not
 
-- Do not add an in-game AI agent, chatbot, or LLM character.
-- Do not use Google Maps screenshots, Google Street View, or the Google Maps JavaScript API.
-- Do not invent preparedness facts, item lists, or safety advice.
-- Do not scrape or copy private e-Devlet data. Link to the official lookup page only.
-- Do not add a build step, bundler, framework, or npm dependencies unless the student explicitly agrees.
+- No in-game AI agent, chatbot, or LLM character.
+- **No Google Maps, Street View, Google Earth imagery, or Maps API.** No internet images unless the student confirms a clearly free license (CC0 / CC-BY) and it is credited. Real-photo textures come later and only from the student's own photos.
+- **No third-party asset pack (e.g. Kenney) until its license is verified** and the student agrees.
+- No invented preparedness facts, item lists, or safety advice. No invented street, building or route details.
+- No scraping or copying private e-Devlet data. Link to the official lookup page only.
+- No build step, bundler, framework, or npm. No backend, database, or API keys.
+- No real address of the student's home anywhere. The house is imaginary.
+- No gore, rubble piles, injured/dead figures, faces, or license plates. Damage, if shown, is mild and calm.
 
-## Official sources
+## Official sources and game text
 
-Preparedness facts must come from official AFAD (or AFAD-published e-Devlet) sources. Record every fact in a content file under `content/` together with the exact source URL and the date it was checked.
+Preparedness facts come only from official AFAD (or AFAD-published e-Devlet) sources recorded in `content/` with URL and date checked.
 
-Primary links:
+- AFAD kit guidance: https://www.afad.gov.tr/afet-ve-acil-durum-cantasi-nasil-hazirlanmali
+- AFAD kit reminder: https://www.afad.gov.tr/afet-cantaniz-hazir-olsun-ki-caniniz-sag-olsun
+- Istanbul AFAD first 6 hours: https://istanbul.afad.gov.tr/deprem-sonrasi-ilk-6-saate-dikkat---basin-bulteni
+- e-Devlet assembly-area lookup: https://www.turkiye.gov.tr/afet-ve-acil-durum-yonetimi-acil-toplanma-alani-sorgulama
 
-- AFAD home: https://www.afad.gov.tr/
-- AFAD emergency kit guidance: https://www.afad.gov.tr/afet-ve-acil-durum-cantasi-nasil-hazirlanmali
-- AFAD emergency kit reminder: https://www.afad.gov.tr/afet-cantaniz-hazir-olsun-ki-caniniz-sag-olsun
-- Official e-Devlet assembly-area lookup: https://www.turkiye.gov.tr/afet-ve-acil-durum-yonetimi-acil-toplanma-alani-sorgulama
-- Istanbul AFAD page confirming the e-Devlet lookup: https://istanbul.afad.gov.tr/toplanma-alanina-erisim
+If a fact cannot be traced to an official AFAD page, do not put it in the game. Ask the student.
 
-OpenStreetMap / Leaflet (for the final map only, and only when that feature is requested):
+**Source of truth for game text:** `content/esyalar-ve-kararlar.md`. Copy item names, correct/wrong flags, feedback texts, decision situations, options and explanations **verbatim** (exact Turkish and punctuation, including ’ and «»). Do not shorten, rephrase, or add reasons. Allowed exceptions: (1) in decision 2's situation text, `%15` may be replaced by the live battery value; (2) the **`room` field** of items: the "Oda" column in the content file was a game-design choice for an older 6-room draft. The 3D house has **2 rooms**; the item-to-room mapping is in `KURGU.md` §5 and lives only in `js/data/houseData.js`. Do not edit `content/` unless asked.
 
-- Leaflet: https://leafletjs.com/
-- OSM assembly-point tag: https://wiki.openstreetmap.org/wiki/Tag:emergency%3Dassembly_point
-
-If a fact cannot be traced to an official AFAD page, do not put it in the game. Ask the student instead.
+Game-design text (battery costs, phone messages, score) is **not AFAD**. Never present it as an AFAD recommendation.
 
 ## Tech stack
 
-- Plain **HTML, CSS, and JavaScript**. No framework (no React, Vue, Svelte, etc.).
-- No bundler and no build step (no Vite, webpack, npm scripts, TypeScript compile step). The site must open as static files and deploy on **GitHub Pages** from the repository root.
-- Leaflet is allowed later, loaded from the official Leaflet CDN (or a local copy of the official dist files). Do not add it until the map phase.
-- No backend, no database, no API keys.
-- UI text is **Turkish**. Code identifiers (file names, function names, CSS classes) are **English**. Comments are short and in **simple Turkish**, so a beginner can follow them.
+- **HTML, CSS, vanilla JavaScript as ES modules** (`<script type="module">`). No framework.
+- **Three.js pinned to 0.187.0** from jsDelivr via an import map in `index.html`. Do not change the version. Allowed APIs: `Scene`, `PerspectiveCamera`, `WebGLRenderer`, `Mesh`, `BoxGeometry`, `MeshLambertMaterial` / `MeshBasicMaterial`, `TextureLoader`, `Raycaster`, `PointerLockControls`. No WebGPU, postprocessing, physics engine, or GLTF models unless asked. Tutorials may use older APIs; check the docs when unsure.
+
+```html
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module" src="js/main.js"></script>
+```
+
+- The import map comes before any module script.
+- **Local testing:** browsers do not load ES modules from `file://`. Use Cursor's **Live Server** (`http://127.0.0.1:5500`) or fallback `py -m http.server 8000` (`http://localhost:8000`). Public host: **GitHub Pages** (https). Never tell the student to double-click `index.html`.
+- UI text is **Turkish**. Code identifiers (files, functions, CSS classes) are **English**. Comments are short, in simple Turkish.
 
 ## Folder structure
 
-Keep this layout. Do not invent a deeper tree unless there is a clear reason and the student agrees.
+Keep this layout; do not invent deeper trees without asking.
 
 ```
 /
-  AGENTS.md
-  README.md
+  AGENTS.md  KURGU.md  PLAN.md  README.md
   index.html
-  css/
-    style.css
+  css/style.css
   js/
-    main.js
-  content/          # AFAD-sourced facts, item lists, decision text, with source URLs
-  assets/           # images and other static media (add when needed)
-  data/             # later: OSM points or other static JSON (add when needed)
+    main.js              # entry module: screens, scene switching
+    core/  battery.js  hud.js  engine.js  controls.js
+    data/  houseData.js  decisionData.js
+    scenes/  testRoom3d.js (step 1 only)  house3d.js  street3d.js
+    ui/  bag.js  phone.js  result.js
+  assets/textures/       # later, student's own photos only
+  content/               # AFAD-sourced facts
 ```
 
-- Put project skills (when they exist) in `.agents/skills/<skill-name>/SKILL.md`.
-- Optional extra rules go in `.agents/rules/*.md` and must start with YAML `trigger` frontmatter. Prefer keeping standing rules in this `AGENTS.md` instead.
-- Do not overwrite `AGENTS.md` unless the student asks you to update the rules.
+- `js/house.js` and `js/houseData.js` are the old 2D prototype files (kept in git tag `v0-2d-prototype`). In step 1 they stay in place but are **not loaded**. In step 2, `houseData.js` moves to `js/data/` as an ES module (`export const HOUSE_ITEMS`) with remapped rooms, and `house.js` is deleted after its bag logic is ported to `js/ui/bag.js`.
+- Do not overwrite `AGENTS.md`, `KURGU.md`, `PLAN.md` unless the student asks.
 
 ## Coding conventions
 
-- Write small, readable files. If a JS file grows past roughly 200–250 lines, split it by feature (for example `js/battery.js`, `js/house.js`) rather than building a framework.
-- Use semantic HTML (`header`, `main`, `button`, `nav`). Give interactive elements a real `<button>` or `<a>`, not a clickable `div`.
-- Keep CSS simple: clear class names, no CSS-in-JS, no utility framework unless agreed.
-- Vanilla JavaScript only. Use `const` / `let`, no `var`. Prefer functions and small modules over classes unless a class clearly helps.
-- Do not use `innerHTML` with untrusted or dynamic strings. Prefer `textContent` and DOM APIs.
-- The battery value is the source of truth in one place (for example a single module or object). The on-screen indicator must always reflect that value.
-- Start the battery at **15%**. Do not silently change the starting value.
-- All visible text is Turkish, including buttons, feedback, errors, and the result card.
-- Accessibility basics (required, not optional):
-  - Sufficient color contrast; do not convey meaning by color alone.
-  - Visible focus styles on buttons and links.
-  - Keyboard support: the game must be playable with Tab and Enter, not only a mouse.
-  - Images need `alt` text. Decorative images use empty `alt=""`.
-  - The battery indicator should also be available as text (for example "Şarj: %15").
-- Do not add comments that narrate obvious code. Comment only when the reason is not obvious.
-- Do not add dependencies, libraries, fonts-from-npm, or build tools without asking. A single official CDN stylesheet/script (Leaflet, later) is the exception when that feature is in scope.
-- Do not reformat unrelated files. Change only what the current task needs.
-
-## Content rules
-
-- Every preparedness fact, item judgment (right/wrong), and safety recommendation must come from an official AFAD source and must be recorded in `content/` with:
-  - the fact or item,
-  - why it is correct or incorrect (in Turkish, close to the official wording),
-  - the source URL,
-  - the date checked.
-- Never invent kit items, evacuation advice, or assembly-area locations.
-- The map must include a visible disclaimer: OSM may be incomplete or outdated; the official source is AFAD via e-Devlet. Link to: https://www.turkiye.gov.tr/afet-ve-acil-durum-yonetimi-acil-toplanma-alani-sorgulama
-- Tone: calm, respectful, and practical. This is a sensitive topic. No shock imagery, no blame, no dark humor about death or injury.
-- The game teaches preparation. It is not an official warning system and must not look like one.
+- Small readable files. If a JS file passes ~200–250 lines, split by feature. `const` / `let`, no `var`.
+- **Scene contract:** each scene exports `createXScene(context)` returning `{ scene, camera, update(dt), dispose() }`. `main.js` owns screen switching; scenes never touch each other. `dispose()` frees geometries, materials, textures, listeners and stops animation.
+- Semantic HTML. Interactive UI is a real `<button>`. Overlays (feedback, bag, phone, pause, result) are HTML, not drawn in 3D. **No `innerHTML` with dynamic strings**; use `textContent` and DOM APIs. When a list re-renders, keep keyboard focus on a sensible element.
+- **Battery:** only `js/core/battery.js` holds the value. API: `getBattery()`, `spendBattery(amount)`, `onBatteryChange(callback)`, `resetBattery()`. Start 15, never below 0. `hud.js` renders from `onBatteryChange`, also as text "Şarj: %X". Costs live as named constants in one place.
+- **Confirmed economy (game design, confirmed 7 Dec 2026; see `KURGU.md` §4):** flashlight = 1% on first entry to each room; map open = 2%; SMS = 1% (first SMS adds score); voice call = 3% and never connects (network load); at 0% the phone is off (map and messages disabled) but the game stays finishable; picking items and walking are free; wrong choices never change the battery. Do not change these numbers on your own.
+- **Controls:** WASD and arrow keys move, mouse look via PointerLock, **E** interact, **B** bag, **T** phone, **Esc** pause (pointer released, focusable "Devam et" button). Show only the keys that work in the current step. Desktop only.
+- **Performance:** low-poly boxes, shared geometries/materials, no shadow maps, `renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5))`, ≤~200 meshes per scene, loop paused when the game is paused or the tab is hidden.
+- **Accessibility:** good contrast; meaning never by color alone (✓ Doğru / ✕ Yanlış with words); visible focus; every HTML panel operable with Tab/Enter; battery also as text; respect `prefers-reduced-motion`.
+- Comment only when the reason is not obvious. Do not reformat unrelated files. Change only what the current task needs. No new dependency, library, or font without asking.
 
 ## Workflow for the agent (agy)
 
-The student works like this and you must follow it:
+1. For every new feature or non-trivial change, start in **plan mode** (`agy --mode=plan`). Present a short plan with the files you will touch; write no code until the student approves.
+2. After approval, implement in **accept-edits** mode. It still asks before terminal commands.
+3. **Never use auto mode.** If a session starts in auto, tell the student to switch before editing.
+4. Small steps: one feature or scene at a time. Do not scaffold the whole game in one pass.
+5. After changes, explain briefly in simple Turkish: what changed, which files, and how to test it over the local server.
+6. **Do not run any git command** (no commit, push, add, mv, rm, tag). The student runs Git. Move or delete files only when the task says so.
+7. If unsure, ask. Do not guess AFAD content, street details, folder layout, or new libraries.
 
-1. For every new feature or non-trivial change, start in **plan mode** (`agy --mode=plan`, or Shift+Tab until the status bar shows `plan`). Present a short plan first. Do not write code until the student reviews the plan.
-2. After the plan is approved, implement in **accept-edits** mode (`agy --mode=accept-edits`, or Shift+Tab until the status bar shows `accept-edits`). This auto-applies workspace file edits but still asks before running terminal commands. The student will approve or deny those commands.
-3. **Never use auto mode.** Do not suggest `--mode=auto`. If the session started in auto (the CLI default where auto is available, as of v1.5.7), tell the student to switch away with Shift+Tab before you edit anything.
-4. Work in small steps. One feature or one scene at a time. Do not scaffold the entire game in a single pass.
-5. After changes, explain in a few short Turkish-friendly, simple English or mixed sentences: what you changed, which files, and how the student can test it in the browser (open `index.html`).
-6. Do not run `git commit` or `git push` unless the student explicitly asks you to. The student runs Git commands themselves.
-7. If you are unsure, ask. Do not guess AFAD content, folder layout, or new libraries.
+## Definition of done
 
-## Definition of done for a feature
-
-- The feature works by opening `index.html` in a browser (no build command).
-- UI text is Turkish.
-- Battery behavior, if touched, is consistent and visible.
-- No new dependency was added without agreement.
-- New preparedness text has a source entry in `content/`.
-- The student can test the path without a console error.
+- Works over the local server and on GitHub Pages (https); no build command.
+- No console errors on the tested path; Esc pause works; `dispose()` done on scene switch.
+- UI text Turkish; game text matches `content/` exactly.
+- Battery behavior, if touched, matches the rules above and the HUD shows the same value everywhere.
+- Files stay small; no new dependency; new preparedness text has a source entry in `content/`.
