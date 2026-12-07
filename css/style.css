@@ -72,7 +72,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.5rem;
+  padding: 1rem 1.5rem 2rem;
 }
 
 .start-card {
@@ -104,7 +104,8 @@ body {
   justify-content: center;
 }
 
-.start-button {
+.start-button,
+.leave-button {
   padding: 0.85rem 2.2rem;
   font-size: 1.05rem;
   font-weight: 700;
@@ -115,26 +116,262 @@ body {
   cursor: pointer;
 }
 
-.start-button:hover {
+.start-button:hover,
+.leave-button:hover {
   background-color: #0f3f58;
 }
 
 /* Klavye ile gezinmede odak çerçevesi her zaman görünür kalır */
-.start-button:focus,
-.start-button:focus-visible,
+button:focus,
 button:focus-visible,
 a:focus-visible {
   outline: 3px solid #d97706;
   outline-offset: 3px;
 }
 
-.start-button:focus:not(:focus-visible) {
+button:focus:not(:focus-visible) {
   outline: none;
 }
 
-.status-message {
-  min-height: 1.5rem;
-  margin: 1.25rem 0 0;
+/* Ev sahnesi */
+.house-scene {
+  width: 100%;
+  max-width: 56rem;
+  padding: 1.75rem;
+  background-color: #ffffff;
+  border: 1px solid #d4dbe2;
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(22, 32, 42, 0.08);
+}
+
+.house-header {
+  margin-bottom: 1.25rem;
+}
+
+.house-title {
+  margin: 0 0 0.4rem;
+  font-size: 1.6rem;
+  line-height: 1.25;
+}
+
+.house-intro {
+  margin: 0;
+  color: #394856;
+}
+
+.room-nav {
+  margin-bottom: 1rem;
+}
+
+.room-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.room-button {
+  padding: 0.55rem 0.95rem;
   font-size: 0.95rem;
+  font-weight: 600;
+  color: #16202a;
+  background-color: #f1f5f9;
+  border: 2px solid #cbd5e1;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.room-button:hover {
+  background-color: #e2e8f0;
+}
+
+.room-button[aria-pressed="true"] {
+  color: #ffffff;
+  background-color: #145374;
+  border-color: #145374;
+}
+
+.house-feedback {
+  padding: 0.9rem 1rem;
+  margin-bottom: 1.25rem;
+  border: 2px solid #cbd5e1;
+  border-radius: 10px;
+}
+
+.feedback-neutral {
+  background-color: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.feedback-correct {
+  background-color: #ecfdf5;
+  border-color: #047857;
+}
+
+.feedback-wrong {
+  background-color: #fef2f2;
+  border-color: #b91c1c;
+}
+
+.feedback-text {
+  margin: 0.35rem 0 0;
+  font-size: 0.95rem;
+  color: #16202a;
+}
+
+.feedback-neutral .feedback-text {
+  margin-top: 0;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  border-radius: 6px;
+}
+
+.is-correct {
+  color: #065f46;
+  background-color: #d1fae5;
+  border: 1px solid #047857;
+}
+
+.is-wrong {
+  color: #991b1b;
+  background-color: #fee2e2;
+  border: 1px solid #b91c1c;
+}
+
+.house-layout {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.panel-title {
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+}
+
+.item-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.item-button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  text-align: left;
+  font-size: 0.98rem;
+  color: #16202a;
+  background-color: #ffffff;
+  border: 2px solid #cbd5e1;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.item-button:hover {
+  background-color: #f8fafc;
+  border-color: #64748b;
+}
+
+.item-picked-correct {
+  background-color: #ecfdf5;
+  border-color: #047857;
+}
+
+.item-picked-wrong {
+  background-color: #fef2f2;
+  border-color: #b91c1c;
+}
+
+.item-name {
+  font-weight: 600;
+}
+
+.item-hint {
+  font-size: 0.85rem;
+  font-weight: 600;
   color: #145374;
+  white-space: nowrap;
+}
+
+.bag-panel {
+  padding: 1rem;
+  background-color: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+}
+
+.bag-empty {
+  margin: 0 0 1rem;
+  font-size: 0.92rem;
+  color: #394856;
+}
+
+.bag-items {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.bag-chip {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  cursor: pointer;
+}
+
+.chip-correct {
+  color: #065f46;
+  background-color: #ecfdf5;
+  border-color: #047857;
+}
+
+.chip-wrong {
+  color: #991b1b;
+  background-color: #fef2f2;
+  border-color: #b91c1c;
+}
+
+.chip-remove {
+  font-size: 0.8rem;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+.bag-actions {
+  display: flex;
+  justify-content: stretch;
+}
+
+.leave-button {
+  width: 100%;
+}
+
+@media (max-width: 720px) {
+  .house-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .house-scene {
+    padding: 1.25rem;
+  }
 }

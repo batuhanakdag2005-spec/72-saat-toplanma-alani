@@ -6,6 +6,8 @@
   <title>72 Saat: Toplanma Alanı</title>
   <link rel="stylesheet" href="css/style.css">
   <!-- file:// üzerinden de sorunsuz çalışması için modül yerine defer kullanıyoruz -->
+  <script src="js/houseData.js" defer></script>
+  <script src="js/house.js" defer></script>
   <script src="js/main.js" defer></script>
 </head>
 <body>
@@ -19,7 +21,7 @@
   </header>
 
   <main class="page-content">
-    <section class="start-card" aria-labelledby="game-title">
+    <section id="start-screen" class="start-card" aria-labelledby="game-title">
       <h1 id="game-title" class="game-title">72 Saat: Toplanma Alanı</h1>
       <p class="game-subtitle">
         Taşdelen'de az önce bir deprem oldu. Telefonunun şarjı azalmadan ailene ve toplanma alanına ulaşmalısın.
@@ -27,7 +29,42 @@
       <div class="actions">
         <button id="start-button" class="start-button" type="button">Başla</button>
       </div>
-      <p id="status-message" class="status-message" aria-live="polite"></p>
+    </section>
+
+    <section id="house-scene" class="house-scene" aria-labelledby="house-title" hidden>
+      <div class="house-header">
+        <h1 id="house-title" class="house-title" tabindex="-1">Ev Sahnesi: Çantayı Hazırla</h1>
+        <p class="house-intro">Odaları gez ve çantana en fazla 10 eşya seç.</p>
+      </div>
+
+      <nav class="room-nav" aria-label="Odalar">
+        <div id="room-list" class="room-list"></div>
+      </nav>
+
+      <div id="house-feedback" class="house-feedback feedback-neutral" role="status" aria-live="polite">
+        <p class="feedback-text">Başlamak için bir odadaki eşyaya tıkla.</p>
+      </div>
+
+      <div class="house-layout">
+        <div class="items-panel">
+          <h2 class="panel-title">Odadaki Eşyalar</h2>
+          <div id="item-list" class="item-list"></div>
+        </div>
+
+        <aside class="bag-panel" aria-labelledby="bag-count">
+          <h2 id="bag-count" class="panel-title bag-count">Çanta: 0/10</h2>
+          <p id="bag-empty" class="bag-empty">Henüz çantaya eşya eklenmedi.</p>
+          <ul id="bag-items" class="bag-items"></ul>
+          <div class="bag-actions">
+            <button id="leave-house-button" class="leave-button" type="button">Evden çık</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="neighborhood-placeholder" class="start-card" aria-labelledby="neighborhood-title" hidden>
+      <h1 id="neighborhood-title" class="game-title" tabindex="-1">Mahalle sahnesi yakında</h1>
+      <p id="house-summary-count" class="game-subtitle"></p>
     </section>
   </main>
 </body>
