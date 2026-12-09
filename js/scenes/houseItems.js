@@ -28,7 +28,7 @@ export function createHouseItems({ scene, camera, context, trackGeometry, trackM
     const material = trackMaterial(new THREE.MeshLambertMaterial({ color: ITEM_COLOR }));
     const geometry = spot.along === "x" ? geoAlongX : geoAlongZ;
     const mesh = new THREE.Mesh(geometry, material);
-    mesh.position.set(spot.x, ITEM_SIZE.height / 2, spot.z);
+    mesh.position.set(spot.x, (spot.baseY || 0) + ITEM_SIZE.height / 2, spot.z);
     scene.add(mesh);
 
     const entry = { item, mesh };

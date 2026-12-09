@@ -13,6 +13,7 @@ import {
 import { createHouseItems } from "./houseItems.js";
 import { createHouseExit } from "./houseExit.js";
 import { createHouseLighting } from "./houseLighting.js";
+import { createHouseFurniture } from "./houseFurniture.js";
 
 export function createHouseScene(context) {
   const scene = new THREE.Scene();
@@ -43,6 +44,7 @@ export function createHouseScene(context) {
   }
 
   const lighting = createHouseLighting({ scene, camera });
+  const furniture = createHouseFurniture({ scene, trackGeometry, trackMaterial });
 
   // Oda paletleri (iki odayı görsel olarak kolayca ayırmak için)
   const bedroomFloorMat = trackMaterial(new THREE.MeshLambertMaterial({ color: 0x475569 }));
@@ -180,6 +182,7 @@ export function createHouseScene(context) {
 
   function dispose() {
     lighting.dispose();
+    furniture.dispose();
     items.dispose();
     exit.dispose();
     for (const geometry of geometries) {
