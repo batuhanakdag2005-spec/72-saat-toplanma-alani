@@ -1,98 +1,136 @@
-function createEl(tag, className, styles) {
+import { applyBatteryFill, phoneStyles as s } from "./phoneStyles.js";
+
+function createEl(tag, styles) {
   const el = document.createElement(tag);
-  if (className) {
-    el.className = className;
-  }
   if (styles) {
     Object.assign(el.style, styles);
   }
   return el;
 }
 
+function createLabeledCell(tag, styles, icon, label, status) {
+  const cell = createEl(tag, styles);
+  if (tag === "button") {
+    cell.type = "button";
+    cell.disabled = true;
+  }
+  cell.appendChild(icon);
+  const labelEl = createEl("span", s.appLabel);
+  labelEl.textContent = label;
+  cell.appendChild(labelEl);
+  if (status) {
+    const statusEl = createEl("span", s.appStatus);
+    statusEl.textContent = status;
+    cell.appendChild(statusEl);
+  }
+  return cell;
+}
+
+function createFenerIcon() {
+  const tile = createEl("div", Object.assign({}, s.iconTile, s.iconFener));
+  tile.appendChild(createEl("div", s.bulb));
+  return tile;
+}
+
+function createLockIcon() {
+  const tile = createEl("div", Object.assign({}, s.iconTile, s.iconDim));
+  const lock = createEl("div", s.lockWrap);
+  lock.append(createEl("div", s.lockShackle), createEl("div", s.lockBody));
+  tile.appendChild(lock);
+  return tile;
+}
+
+function createGlyphIcon(symbol) {
+  const tile = createEl("div", Object.assign({}, s.iconTile, s.iconDim));
+  const mark = createEl("span", s.glyph);
+  mark.textContent = symbol;
+  tile.appendChild(mark);
+  return tile;
+}
+
 function createPhoneOverlay(costs, onClose) {
-  const overlay = createEl("div", "pause-overlay", { zIndex: "10" });
+  const overlay = createEl("div", null);
+  overlay.className = "pause-overlay";
+  overlay.style.zIndex = "10";
   overlay.setAttribute("role", "dialog");
   overlay.setAttribute("aria-modal", "true");
   overlay.setAttribute("aria-labelledby", "phone-panel-title");
   overlay.hidden = true;
 
-  const card = createEl("div", "pause-card", {
-    maxWidth: "28rem",
-    textAlign: "left"
-  });
-
-  const title = createEl("h2", "pause-title", { textAlign: "center" });
+  const title = createEl("h2", s.srOnly);
   title.id = "phone-panel-title";
   title.textContent = "Telefon";
 
-  const batteryLine = createEl("p", "", {
-    margin: "0 0 0.75rem",
-    fontWeight: "700",
-    color: "#16202a"
-  });
+  const body = createEl("div", s.body);
+  const notch = createEl("div", s.notch);
+  notch.appendChild(createEl("div", s.cameraDot));
 
-  const offLine = createEl("p", "", {
-    margin: "0 0 0.75rem",
-    fontWeight: "700",
-    color: "#991b1b"
-  });
-  offLine.textContent = "Telefon kapalı";
-  offLine.hidden = true;
+  const screen = createEl("div", s.screen);
+  const statusBar = createEl("div", s.statusBar);
+  const batteryCluster = createEl("div", s.batteryCluster);
+  const batteryShell = createEl("div", s.batteryShell);
+  const batteryFill = createEl("div", s.batteryFill);
+  batteryShell.append(batteryFill, createEl("div", s.batteryTip));
+  const chargeText = createEl("span", s.chargeText);
+  batteryCluster.append(batteryShell, chargeText);
+  statusBar.appendChild(batteryCluster);
 
   const flashlightCost = costs ? costs.FLASHLIGHT_ROOM : 1;
-  const flashlightLine = createEl("p", "", {
-    margin: "0 0 0.9rem",
-    color: "#16202a"
-  });
+  const mapCost = costs ? costs.MAP : 2;
+
+  const home = createEl("div", s.home);
+  const grid = createEl("div", s.grid);
+  const fener = createLabeledCell("div", s.appCell, createFenerIcon(), "Fener", "Açık");
+  const mapButton = createLabeledCell(
+    "button",
+    Object.assign({}, s.appCell, s.appCellDisabled),
+    createLockIcon(),
+    "Harita (−%" + mapCost + ")",
+    ""
+  );
+  const messages = createLabeledCell(
+    "button",
+    Object.assign({}, s.appCell, s.appCellDisabled),
+    createGlyphIcon("✉"),
+    "Mesajlar",
+    "Sokakta"
+  );
+  const calls = createLabeledCell(
+    "button",
+    Object.assign({}, s.appCell, s.appCellDisabled),
+    createGlyphIcon("☎"),
+    "Telefon",
+    "Sokakta"
+  );
+  grid.append(fener, mapButton, messages, calls);
+
+  const widget = createEl("div", s.widget);
+  const flashlightLine = createEl("p", s.note);
   flashlightLine.textContent =
     "Fener: açık. Her odaya ilk girişte −%" + flashlightCost + ", aynı odaya dönmek bedava.";
-
-  const mapCost = costs ? costs.MAP : 2;
-  const mapButton = createEl("button", "start-button", {
-    width: "100%",
-    marginBottom: "0.4rem",
-    backgroundColor: "#64748b",
-    opacity: "0.65",
-    cursor: "not-allowed"
-  });
-  mapButton.type = "button";
-  mapButton.disabled = true;
-  mapButton.textContent = "Harita (−%" + mapCost + ")";
-
-  const mapNote = createEl("p", "", {
-    margin: "0 0 0.9rem",
-    fontSize: "0.92rem",
-    color: "#394856"
-  });
+  const mapNote = createEl("p", s.note);
   mapNote.textContent = "Harita evde kapalı, sokakta kullanılır.";
-
-  const streetNote = createEl("p", "", {
-    margin: "0 0 1.25rem",
-    fontSize: "0.92rem",
-    color: "#64748b"
-  });
+  const streetNote = createEl("p", s.noteMuted);
   streetNote.textContent = "SMS ve arama sokakta kullanılabilir.";
+  widget.append(flashlightLine, mapNote, streetNote);
+  home.append(grid, widget);
 
-  const actions = createEl("div", "actions");
-  const closeButton = createEl("button", "start-button");
+  const offLayer = createEl("div", s.offLayer);
+  offLayer.hidden = true;
+  const offText = createEl("p", s.offText);
+  offText.textContent = "Telefon kapalı";
+  offLayer.appendChild(offText);
+
+  const closeButton = createEl("button", s.closeBar);
   closeButton.type = "button";
   closeButton.textContent = "Kapat";
   closeButton.addEventListener("click", onClose);
-  actions.appendChild(closeButton);
 
-  card.append(
-    title,
-    batteryLine,
-    offLine,
-    flashlightLine,
-    mapButton,
-    mapNote,
-    streetNote,
-    actions
-  );
-  overlay.appendChild(card);
+  screen.append(statusBar, home, offLayer, closeButton);
+  body.append(notch, screen);
+  overlay.append(title, body);
 
-  return { overlay, batteryLine, offLine, closeButton };
+  return { overlay, chargeText, batteryFill, screen, home, offLayer, closeButton };
 }
 
 export function createPhone({
@@ -109,8 +147,15 @@ export function createPhone({
 
   function renderBattery(value) {
     const level = typeof value === "number" ? value : 0;
-    panel.batteryLine.textContent = "Şarj: %" + level;
-    panel.offLine.hidden = level > 0;
+    panel.chargeText.textContent = "Şarj: %" + level;
+    applyBatteryFill(panel.batteryFill, level);
+    const isOff = !(level > 0);
+    panel.home.hidden = isOff;
+    panel.offLayer.hidden = !isOff;
+    // hidden, inline display varken tek başına gizlemez
+    panel.home.style.display = isOff ? "none" : "flex";
+    panel.offLayer.style.display = isOff ? "flex" : "none";
+    panel.screen.style.backgroundColor = isOff ? "#000000" : "#1c1c1e";
   }
 
   const unsubscribeBattery =
