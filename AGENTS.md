@@ -80,7 +80,7 @@ Keep this layout; do not invent deeper trees without asking.
     main.js              # entry module: screens, scene switching
     core/  battery.js  hud.js  engine.js  controls.js
     data/  houseData.js  decisionData.js
-    scenes/  house3d.js  houseLayout.js  houseItems.js  houseExit.js  street3d.js
+    scenes/  house3d.js  houseLighting.js  houseLayout.js  houseItems.js  houseExit.js  street3d.js
     ui/  bag.js  phone.js  exitDialog.js  result.js
   assets/textures/       # later, student's own photos only
   content/               # AFAD-sourced facts

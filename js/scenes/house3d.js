@@ -12,6 +12,7 @@ import {
 } from "./houseLayout.js";
 import { createHouseItems } from "./houseItems.js";
 import { createHouseExit } from "./houseExit.js";
+import { createHouseLighting } from "./houseLighting.js";
 
 export function createHouseScene(context) {
   const scene = new THREE.Scene();
@@ -41,13 +42,7 @@ export function createHouseScene(context) {
     return mesh;
   }
 
-  // Basit oda aydınlatması (gölgesiz)
-  const ambientLight = new THREE.AmbientLight(0xffffff, 0.72);
-  scene.add(ambientLight);
-
-  const dirLight = new THREE.DirectionalLight(0xfff7ed, 0.65);
-  dirLight.position.set(2.5, 4, 2);
-  scene.add(dirLight);
+  const lighting = createHouseLighting({ scene, camera });
 
   // Oda paletleri (iki odayı görsel olarak kolayca ayırmak için)
   const bedroomFloorMat = trackMaterial(new THREE.MeshLambertMaterial({ color: 0x475569 }));
@@ -184,6 +179,7 @@ export function createHouseScene(context) {
   }
 
   function dispose() {
+    lighting.dispose();
     items.dispose();
     exit.dispose();
     for (const geometry of geometries) {
