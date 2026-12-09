@@ -1,0 +1,193 @@
+function createEl(tag, className, styles) {
+  const el = document.createElement(tag);
+  if (className) {
+    el.className = className;
+  }
+  if (styles) {
+    Object.assign(el.style, styles);
+  }
+  return el;
+}
+
+function createConfirmOverlay(onConfirmClick, onCancelClick) {
+  const overlay = createEl("div", "pause-overlay", { zIndex: "10" });
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-labelledby", "exit-dialog-title");
+  overlay.hidden = true;
+
+  const card = createEl("div", "pause-card", { maxWidth: "28rem" });
+
+  const title = createEl("h2", "pause-title");
+  title.id = "exit-dialog-title";
+  title.textContent = "Evden çık";
+
+  const message = createEl("p", "", {
+    margin: "0 0 1.4rem",
+    color: "#16202a"
+  });
+
+  const actions = createEl("div", "actions", { gap: "0.75rem" });
+
+  const yesButton = createEl("button", "start-button");
+  yesButton.type = "button";
+  yesButton.textContent = "Evet";
+  yesButton.addEventListener("click", onConfirmClick);
+
+  const noButton = createEl("button", "start-button", {
+    backgroundColor: "#f1f5f9",
+    color: "#16202a",
+    borderColor: "#cbd5e1"
+  });
+  noButton.type = "button";
+  noButton.textContent = "Hayır";
+  noButton.addEventListener("click", onCancelClick);
+
+  actions.append(yesButton, noButton);
+  card.append(title, message, actions);
+  overlay.appendChild(card);
+
+  return { overlay, message, noButton };
+}
+
+export function createExitDialog({ container, onPanelOpenChange, onConfirm }) {
+  let isPanelOpen = false;
+  let isTransitionVisible = false;
+
+  const confirm = createConfirmOverlay(handleConfirmClick, () => close("button"));
+
+  const screenOverlay = createEl("div", "pause-overlay", {
+    zIndex: "20",
+    backgroundColor: "#16202a"
+  });
+  screenOverlay.hidden = true;
+  const screenCard = createEl("div", "pause-card", { maxWidth: "28rem" });
+  screenOverlay.appendChild(screenCard);
+
+  container.append(confirm.overlay, screenOverlay);
+
+  function open(bagCount) {
+    if (isPanelOpen || isTransitionVisible) {
+      return;
+    }
+    const count = typeof bagCount === "number" ? bagCount : 0;
+    confirm.message.textContent =
+      "Çantanda " + count + "/10 eşya var. Evden çıkmak istiyor musun?";
+    isPanelOpen = true;
+    confirm.overlay.hidden = false;
+    confirm.noButton.focus();
+    if (typeof onPanelOpenChange === "function") {
+      onPanelOpenChange(true, "open");
+    }
+  }
+
+  function close(reason = "button") {
+    if (!isPanelOpen) {
+      return;
+    }
+    isPanelOpen = false;
+    confirm.overlay.hidden = true;
+    if (typeof onPanelOpenChange === "function") {
+      onPanelOpenChange(false, reason);
+    }
+  }
+
+  function handleConfirmClick() {
+    if (!isPanelOpen) {
+      return;
+    }
+    isPanelOpen = false;
+    confirm.overlay.hidden = true;
+    if (typeof onConfirm === "function") {
+      onConfirm();
+    }
+  }
+
+  function showLeaving() {
+    isPanelOpen = false;
+    confirm.overlay.hidden = true;
+    isTransitionVisible = true;
+
+    const statusLine = createEl("p", "", {
+      margin: "0",
+      fontSize: "1.2rem",
+      fontWeight: "700",
+      color: "#16202a"
+    });
+    statusLine.setAttribute("role", "status");
+    statusLine.setAttribute("aria-live", "polite");
+    statusLine.textContent = "Evden çıkıyorsun…";
+
+    screenCard.replaceChildren(statusLine);
+    screenOverlay.hidden = false;
+  }
+
+  function showStreetPlaceholder(summary) {
+    isPanelOpen = false;
+    confirm.overlay.hidden = true;
+    isTransitionVisible = true;
+
+    const bagCount = summary && typeof summary.bagCount === "number" ? summary.bagCount : 0;
+    const battery = summary && typeof summary.battery === "number" ? summary.battery : 0;
+
+    const title = createEl("h2", "pause-title");
+    title.textContent = "Mahalle (yakında)";
+
+    const intro = createEl("p", "", {
+      margin: "0 0 1rem",
+      color: "#394856"
+    });
+    intro.textContent = "Mahalle sahnesi henüz yapılmadı. Bu geçici bir ekrandır.";
+
+    const bagLine = createEl("p", "", {
+      margin: "0 0 0.4rem",
+      fontWeight: "700",
+      color: "#16202a"
+    });
+    bagLine.textContent = "Çantada: " + bagCount + "/10 eşya";
+
+    const batteryLine = createEl("p", "", {
+      margin: "0 0 1.1rem",
+      fontWeight: "700",
+      color: "#16202a"
+    });
+    batteryLine.textContent = "Şarj: %" + battery;
+
+    const reloadNote = createEl("p", "", {
+      margin: "0",
+      fontSize: "0.95rem",
+      color: "#64748b"
+    });
+    reloadNote.textContent = "Baştan başlamak için sayfayı yenile (F5).";
+
+    screenCard.replaceChildren(title, intro, bagLine, batteryLine, reloadNote);
+    screenOverlay.hidden = false;
+  }
+
+  function handleKeyDown(event) {
+    if (event.repeat || !isPanelOpen) {
+      return;
+    }
+    if (event.code === "Escape") {
+      event.preventDefault();
+      close("escape");
+    }
+  }
+
+  function dispose() {
+    window.removeEventListener("keydown", handleKeyDown);
+    confirm.overlay.remove();
+    screenOverlay.remove();
+  }
+
+  window.addEventListener("keydown", handleKeyDown);
+
+  return {
+    open,
+    close,
+    isOpen: () => isPanelOpen,
+    showLeaving,
+    showStreetPlaceholder,
+    dispose
+  };
+}

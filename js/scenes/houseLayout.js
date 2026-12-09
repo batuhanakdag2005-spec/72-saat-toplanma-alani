@@ -11,9 +11,7 @@ export const START_LOOK_AT = Object.freeze({ x: 0, y: 1.6, z: 0 });
 
 export const EXIT_DOOR = Object.freeze({
   x: 5.1,
-  z: 0,
-  triggerDistance: 0.8,
-  resetDistance: 1.2
+  z: 0
 });
 
 export const ITEM_SIZE = Object.freeze({

@@ -274,6 +274,7 @@ export function createBag({ container, topBar, onRemoved, onPanelOpenChange, can
 
   return {
     tryAdd,
+    getItems: () => bag.slice(),
     setPrompt,
     isOpen: () => isPanelOpen,
     dispose

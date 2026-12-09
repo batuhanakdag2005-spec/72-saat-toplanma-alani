@@ -1,10 +1,13 @@
-import { BATTERY_COSTS, spendBattery } from "./core/battery.js";
+import { BATTERY_COSTS, getBattery, onBatteryChange, spendBattery } from "./core/battery.js";
 import { clearMessage, initHud, setHint, showMessage } from "./core/hud.js";
 import { createEngine } from "./core/engine.js";
 import { createControls } from "./core/controls.js";
 import { createHouseScene } from "./scenes/house3d.js";
 import { createBag } from "./ui/bag.js";
+import { createPhone } from "./ui/phone.js";
+import { createExitDialog } from "./ui/exitDialog.js";
 
+const LEAVING_CARD_MS = 1500;
 let isGameStarted = false;
 
 function startGame() {
@@ -29,9 +32,12 @@ function startGame() {
   gameView.hidden = false;
   document.body.classList.add("in-game");
 
-  setHint("WASD: yürü · Fare: bak · E: eşya al · B: çanta · Esc: duraklat");
+  setHint("WASD: yürü · Fare: bak · E: eşya al / kapı · B: çanta · T: telefon · Esc: duraklat");
   showMessage("Başlamak için ekrana tıkla", { persistent: true });
 
+  let phase = "house";
+  let streetHandoff = null;
+  let leavingTimerId = null;
   let hasLockedOnce = false;
   let pendingMessage = null;
 
@@ -55,12 +61,74 @@ function startGame() {
 
   let controls = null;
   let houseScene = null;
+  let bag = null;
+  let phone = null;
+  let exitDialog = null;
 
-  function isPlayActive() {
-    return Boolean(controls && controls.isLocked() && !bag.isOpen());
+  function isAnyPanelOpen() {
+    return Boolean(
+      (bag && bag.isOpen()) ||
+      (phone && phone.isOpen()) ||
+      (exitDialog && exitDialog.isOpen())
+    );
   }
 
-  const bag = createBag({
+  function isPlayActive() {
+    return Boolean(phase === "house" && controls && controls.isLocked() && !isAnyPanelOpen());
+  }
+
+  function handlePanelOpenChange(isOpen, reason) {
+    if (!controls || phase !== "house") {
+      return;
+    }
+    if (isOpen) {
+      controls.releaseLock();
+    } else if (reason === "escape") {
+      controls.pause();
+    } else {
+      controls.resumeLock();
+    }
+  }
+
+  const engine = createEngine(canvas);
+
+  function handleExitConfirm() {
+    phase = "leaving";
+
+    const items = bag.getItems();
+    const bagCount = items.length;
+    const battery = getBattery();
+    streetHandoff = { items, bagCount, battery };
+
+    bag.setPrompt("");
+    clearMessage();
+    engine.stop();
+    engine.setScene(null);
+
+    if (houseScene) {
+      houseScene.dispose();
+      houseScene = null;
+    }
+    if (controls) {
+      controls.dispose();
+      controls = null;
+    }
+
+    exitDialog.showLeaving();
+    if (leavingTimerId !== null) {
+      window.clearTimeout(leavingTimerId);
+    }
+    leavingTimerId = window.setTimeout(() => {
+      leavingTimerId = null;
+      // Adım 5'te burada streetHandoff ile mahalle sahnesi başlatılacak.
+      exitDialog.showStreetPlaceholder({
+        bagCount: streetHandoff.bagCount,
+        battery: streetHandoff.battery
+      });
+    }, LEAVING_CARD_MS);
+  }
+
+  bag = createBag({
     container: gameView,
     topBar,
     onRemoved: (item) => {
@@ -68,28 +136,37 @@ function startGame() {
         houseScene.setItemInRoom(item.id, true);
       }
     },
-    onPanelOpenChange: (isOpen, reason) => {
-      if (!controls) {
-        return;
-      }
-      if (isOpen) {
-        controls.releaseLock();
-      } else if (reason === "escape") {
-        controls.pause();
-      } else {
-        controls.resumeLock();
-      }
-    },
+    onPanelOpenChange: handlePanelOpenChange,
     canOpenPanel: isPlayActive
   });
 
-  const engine = createEngine(canvas);
+  phone = createPhone({
+    container: gameView,
+    getBattery,
+    onBatteryChange,
+    costs: BATTERY_COSTS,
+    onPanelOpenChange: handlePanelOpenChange,
+    canOpenPanel: isPlayActive
+  });
+
+  exitDialog = createExitDialog({
+    container: gameView,
+    onPanelOpenChange: handlePanelOpenChange,
+    onConfirm: handleExitConfirm
+  });
+
   houseScene = createHouseScene({
     spendBattery,
     showMessage: showSceneMessage,
     flashlightCost: BATTERY_COSTS.FLASHLIGHT_ROOM,
     setLookPrompt: bag.setPrompt,
+    setDoorPrompt: bag.setPrompt,
     pickUpItem: bag.tryAdd,
+    requestExit: () => {
+      if (isPlayActive()) {
+        exitDialog.open(bag.getItems().length);
+      }
+    },
     isPlayActive
   });
 
@@ -100,7 +177,7 @@ function startGame() {
     resumeButton,
     pauseNote,
     isWalkable: houseScene.isWalkable,
-    isUiPanelOpen: bag.isOpen,
+    isUiPanelOpen: isAnyPanelOpen,
     onFirstLock: handleFirstLock,
     onPause: engine.stop,
     onResume: engine.start

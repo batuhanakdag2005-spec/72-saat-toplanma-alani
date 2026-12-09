@@ -11,8 +11,7 @@ import {
   isWalkable
 } from "./houseLayout.js";
 import { createHouseItems } from "./houseItems.js";
-
-const EXIT_DOOR_MESSAGE = "Kapı: çantanı hazırlamadan çıkamazsın (yakında)";
+import { createHouseExit } from "./houseExit.js";
 
 export function createHouseScene(context) {
   const scene = new THREE.Scene();
@@ -112,14 +111,14 @@ export function createHouseScene(context) {
   // Doğu duvarındaki çıkış kapısı (Salon-Mutfak)
   const doorMat = trackMaterial(new THREE.MeshLambertMaterial({ color: 0x9a3412 }));
   const doorHandleMat = trackMaterial(new THREE.MeshLambertMaterial({ color: 0xfbbf24 }));
-  addBox(
+  const doorMesh = addBox(
     trackGeometry(new THREE.BoxGeometry(0.06, 2.1, 0.9)),
     doorMat,
     EXIT_DOOR.x - 0.03,
     1.05,
     EXIT_DOOR.z
   );
-  addBox(
+  const doorHandleMesh = addBox(
     trackGeometry(new THREE.BoxGeometry(0.04, 0.06, 0.14)),
     doorHandleMat,
     EXIT_DOOR.x - 0.07,
@@ -127,16 +126,47 @@ export function createHouseScene(context) {
     EXIT_DOOR.z + 0.3
   );
 
+  // Eşya ve kapı nişangâh satırlarının birbirini ezmesini önlemek için ayrı tutulur.
+  let itemPrompt = "";
+  let doorPrompt = "";
+
+  function syncLookPrompt() {
+    const promptText = itemPrompt || doorPrompt;
+    if (typeof context.setLookPrompt === "function") {
+      context.setLookPrompt(promptText);
+    } else if (typeof context.setDoorPrompt === "function") {
+      context.setDoorPrompt(promptText);
+    }
+  }
+
   const items = createHouseItems({
     scene,
     camera,
-    context,
+    context: {
+      ...context,
+      setLookPrompt: (text) => {
+        itemPrompt = text || "";
+        syncLookPrompt();
+      }
+    },
     trackGeometry,
     trackMaterial
   });
 
+  const exit = createHouseExit({
+    scene,
+    camera,
+    context: {
+      ...context,
+      setDoorPrompt: (text) => {
+        doorPrompt = text || "";
+        syncLookPrompt();
+      }
+    },
+    doorMeshes: [doorMesh, doorHandleMesh]
+  });
+
   const visitedRooms = new Set();
-  let isNearExitDoor = false;
 
   function update(_dt) {
     const { x, z } = camera.position;
@@ -149,19 +179,13 @@ export function createHouseScene(context) {
       context.showMessage(currentRoom.name + ": Fenerle odaya girdin (−%" + cost + ")");
     }
 
-    const doorDistance = Math.hypot(x - EXIT_DOOR.x, z - EXIT_DOOR.z);
-    if (!isNearExitDoor && doorDistance <= EXIT_DOOR.triggerDistance) {
-      isNearExitDoor = true;
-      context.showMessage(EXIT_DOOR_MESSAGE);
-    } else if (isNearExitDoor && doorDistance > EXIT_DOOR.resetDistance) {
-      isNearExitDoor = false;
-    }
-
     items.update();
+    exit.update();
   }
 
   function dispose() {
     items.dispose();
+    exit.dispose();
     for (const geometry of geometries) {
       geometry.dispose();
     }

@@ -80,13 +80,13 @@ Keep this layout; do not invent deeper trees without asking.
     main.js              # entry module: screens, scene switching
     core/  battery.js  hud.js  engine.js  controls.js
     data/  houseData.js  decisionData.js
-    scenes/  house3d.js  houseLayout.js  houseItems.js  street3d.js
-    ui/  bag.js  phone.js  result.js
+    scenes/  house3d.js  houseLayout.js  houseItems.js  houseExit.js  street3d.js
+    ui/  bag.js  phone.js  exitDialog.js  result.js
   assets/textures/       # later, student's own photos only
   content/               # AFAD-sourced facts
 ```
 
-- `js/house.js` and `js/houseData.js` are the old 2D prototype files (kept in git tag `v0-2d-prototype`). In step 1 they stay in place but are **not loaded**. In step 2, `houseData.js` moves to `js/data/` as an ES module (`export const HOUSE_ITEMS`) with remapped rooms, and `house.js` is deleted after its bag logic is ported to `js/ui/bag.js`.
+- The old 2D prototype (`js/house.js`, old `js/houseData.js`) lives only in git tag `v0-2d-prototype`. `houseData.js` moved to `js/data/` in step 2 and `house.js` was deleted in step 3 after its bag logic was ported to `js/ui/bag.js`.
 - Do not overwrite `AGENTS.md`, `KURGU.md`, `PLAN.md` unless the student asks.
 
 ## Coding conventions
