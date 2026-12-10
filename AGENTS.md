@@ -49,7 +49,7 @@ Game-design text (battery costs, phone messages, score) is **not AFAD**. Never p
 ## Tech stack
 
 - **HTML, CSS, vanilla JavaScript as ES modules** (`<script type="module">`). No framework.
-- **Three.js pinned to 0.187.0** from jsDelivr via an import map in `index.html`. Do not change the version. Allowed APIs: `Scene`, `PerspectiveCamera`, `WebGLRenderer`, `Mesh`, `BoxGeometry`, `MeshLambertMaterial` / `MeshBasicMaterial`, `TextureLoader`, `Raycaster`, `PointerLockControls`. No WebGPU, postprocessing, physics engine, or GLTF models unless asked. Tutorials may use older APIs; check the docs when unsure.
+- **Three.js pinned to 0.187.0** from jsDelivr via an import map in `index.html`. Do not change the version. Allowed APIs: `Scene`, `PerspectiveCamera`, `WebGLRenderer`, `Mesh`, `Group`, `BoxGeometry`, `CylinderGeometry`, `TorusGeometry`, `MeshLambertMaterial` / `MeshBasicMaterial`, `AmbientLight`, `DirectionalLight`, `SpotLight`, `TextureLoader`, `Raycaster`, `PointerLockControls`. No WebGPU, postprocessing, physics engine, or GLTF models unless asked. Tutorials may use older APIs; check the docs when unsure.
 
 ```html
 <script type="importmap">
@@ -80,7 +80,7 @@ Keep this layout; do not invent deeper trees without asking.
     main.js              # entry module: screens, scene switching
     core/  battery.js  hud.js  engine.js  controls.js
     data/  houseData.js  decisionData.js
-    scenes/  house3d.js  houseLighting.js  houseLayout.js  houseFurniture.js  houseItems.js  houseExit.js  street3d.js
+    scenes/  house3d.js  houseLighting.js  houseLayout.js  houseFurniture.js  houseItems.js  itemModels.js  houseExit.js  street3d.js
     ui/  bag.js  phone.js  exitDialog.js  result.js
   assets/textures/       # later, student's own photos only
   content/               # AFAD-sourced facts

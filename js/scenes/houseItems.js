@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { HOUSE_ITEMS } from "../data/houseData.js";
 import { ITEM_SIZE, ITEM_SPOTS } from "./houseLayout.js";
+import { createItemModel } from "./itemModels.js";
 
 const ITEM_COLOR = 0xd9a441;
 const HIGHLIGHT_EMISSIVE = 0x554411;
@@ -25,13 +26,29 @@ export function createHouseItems({ scene, camera, context, trackGeometry, trackM
       continue;
     }
 
-    const material = trackMaterial(new THREE.MeshLambertMaterial({ color: ITEM_COLOR }));
+    const material = trackMaterial(new THREE.MeshLambertMaterial({
+      color: ITEM_COLOR,
+      visible: false
+    }));
     const geometry = spot.along === "x" ? geoAlongX : geoAlongZ;
     const mesh = new THREE.Mesh(geometry, material);
     mesh.position.set(spot.x, (spot.baseY || 0) + ITEM_SIZE.height / 2, spot.z);
     scene.add(mesh);
 
-    const entry = { item, mesh };
+    const model = createItemModel(item.id, { trackGeometry, trackMaterial });
+    if (spot.along === "z") {
+      model.rotation.y = Math.PI / 2;
+    }
+    mesh.add(model);
+
+    const modelMaterials = [];
+    model.traverse((child) => {
+      if (child.isMesh && child.material) {
+        modelMaterials.push(child.material);
+      }
+    });
+
+    const entry = { item, mesh, modelMaterials };
     entriesById.set(item.id, entry);
     entriesByMesh.set(mesh, entry);
   }
@@ -47,13 +64,17 @@ export function createHouseItems({ scene, camera, context, trackGeometry, trackM
     }
 
     if (lookedAtEntry) {
-      lookedAtEntry.mesh.material.emissive.setHex(0x000000);
+      for (const partMaterial of lookedAtEntry.modelMaterials) {
+        partMaterial.emissive.setHex(0x000000);
+      }
     }
 
     lookedAtEntry = nextEntry;
 
     if (lookedAtEntry) {
-      lookedAtEntry.mesh.material.emissive.setHex(HIGHLIGHT_EMISSIVE);
+      for (const partMaterial of lookedAtEntry.modelMaterials) {
+        partMaterial.emissive.setHex(HIGHLIGHT_EMISSIVE);
+      }
       if (typeof context.setLookPrompt === "function") {
         context.setLookPrompt("E: Al — " + lookedAtEntry.item.name);
       }
