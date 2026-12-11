@@ -122,7 +122,13 @@ export function createExitDialog({ container, onPanelOpenChange, onConfirm }) {
     screenOverlay.hidden = false;
   }
 
-  function showStreetPlaceholder(summary) {
+  function hideTransition() {
+    isTransitionVisible = false;
+    screenOverlay.hidden = true;
+    screenCard.replaceChildren();
+  }
+
+  function showAssemblyPlaceholder(summary) {
     isPanelOpen = false;
     confirm.overlay.hidden = true;
     isTransitionVisible = true;
@@ -131,13 +137,13 @@ export function createExitDialog({ container, onPanelOpenChange, onConfirm }) {
     const battery = summary && typeof summary.battery === "number" ? summary.battery : 0;
 
     const title = createEl("h2", "pause-title");
-    title.textContent = "Mahalle (yakında)";
+    title.textContent = "Toplanma alanına ulaştın";
 
     const intro = createEl("p", "", {
       margin: "0 0 1rem",
       color: "#394856"
     });
-    intro.textContent = "Mahalle sahnesi henüz yapılmadı. Bu geçici bir ekrandır.";
+    intro.textContent = "Aile sahnesi henüz yapılmadı. Bu geçici bir ekrandır.";
 
     const bagLine = createEl("p", "", {
       margin: "0 0 0.4rem",
@@ -187,7 +193,8 @@ export function createExitDialog({ container, onPanelOpenChange, onConfirm }) {
     close,
     isOpen: () => isPanelOpen,
     showLeaving,
-    showStreetPlaceholder,
+    hideTransition,
+    showAssemblyPlaceholder,
     dispose
   };
 }

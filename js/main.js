@@ -6,6 +6,7 @@ import { createHouseScene } from "./scenes/house3d.js";
 import { createBag } from "./ui/bag.js";
 import { createPhone } from "./ui/phone.js";
 import { createExitDialog } from "./ui/exitDialog.js";
+import { beginStreet } from "./streetPhase.js";
 
 const LEAVING_CARD_MS = 1500;
 let isGameStarted = false;
@@ -74,11 +75,12 @@ function startGame() {
   }
 
   function isPlayActive() {
-    return Boolean(phase === "house" && controls && controls.isLocked() && !isAnyPanelOpen());
+    const inPlay = phase === "house" || phase === "street";
+    return Boolean(inPlay && controls && controls.isLocked() && !isAnyPanelOpen());
   }
 
   function handlePanelOpenChange(isOpen, reason) {
-    if (!controls || phase !== "house") {
+    if (!controls || (phase !== "house" && phase !== "street")) {
       return;
     }
     if (isOpen) {
@@ -120,10 +122,28 @@ function startGame() {
     }
     leavingTimerId = window.setTimeout(() => {
       leavingTimerId = null;
-      // Adım 5'te burada streetHandoff ile mahalle sahnesi başlatılacak.
-      exitDialog.showStreetPlaceholder({
-        bagCount: streetHandoff.bagCount,
-        battery: streetHandoff.battery
+      beginStreet({
+        engine,
+        canvas,
+        pauseOverlay,
+        resumeButton,
+        pauseNote,
+        exitDialog,
+        streetHandoff,
+        getBagCount: () => bag.getItems().length,
+        getBattery,
+        setHint,
+        showMessage,
+        handleFirstLock,
+        isAnyPanelOpen,
+        isPlayActive,
+        setPhase: (next) => {
+          phase = next;
+        },
+        getControls: () => controls,
+        setControls: (next) => {
+          controls = next;
+        }
       });
     }, LEAVING_CARD_MS);
   }

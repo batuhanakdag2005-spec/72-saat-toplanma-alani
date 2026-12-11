@@ -13,7 +13,7 @@ Bu dosya "oyun ne anlatıyor, oyuncu ne yapıyor" sorusunun tek kaynağıdır. T
 
 **Amaç:** Evden gerekli eşyaları toplamak, evden çıkmak, mahalledeki rotayı takip etmek ve ailenin bulunduğu toplanma alanına ulaşmak.
 
-Oyunun asıl amacı sadece hayatta kalmak değil; oyuncuya **afete hazırlıklı olmanın ve doğru karar vermenin** önemini yaşatmaktır. Ton: sakin, saygılı, öğretici. Şok görüntü, enkaz, yaralı/ölü figür yok.
+Oyunun asıl amacı sadece hayatta kalmak değil; oyuncuya **afete hazırlıklı olmanın ve doğru karar vermenin** önemini yaşatmaktır. Ton: sakin, saygılı, öğretici. Şok görüntü, yıkılmış bina, yaralı/ölü figür yok; sokakta orta düzey hasar gösterilir (küçük parça kümeleri, düşmüş parçalar, çatlaklar).
 
 Ödevde şöyle anlatılabilir: *"Deprem sonrası hazırlık ve tahliye karar simülasyonu (serious game)."* Fizik simülasyonu **değildir**: bina yıkılması, deprem hesabı yok.
 
@@ -131,7 +131,7 @@ Toplam **14 eşya: 10 doğru, 4 yanlış**; her odada 5 doğru + 2 yanlış (den
 | 2 | Arama yerine **SMS / internet mesajı** | **Telefon sistemine bağlanır** (bölüm 4): arama mı SMS mi |
 | 3 | **Hasarlı binalardan ve enerji nakil hatlarından uzak durmak** | Engel veya alternatif rotayla birleşebilir (TBD) |
 
-Yanlış seçimde oyuncu **cezalandırılmaz** ve oyun **uydurma sonuç üretmez**: doğru açıklama gösterilir, yürüyüş devam eder. Bina hasarı gösterilecekse **hafif ve sakin** olur (çatlak, sıva lekesi), gerçek bir binanın fotoğrafı değil.
+Yanlış seçimde oyuncu **cezalandırılmaz** ve oyun **uydurma sonuç üretmez**: doğru açıklama gösterilir, yürüyüş devam eder. Bina ve sokak hasarı gösterilecekse **orta düzey** olur (küçük parça kümeleri, düşmüş balkon/cephe parçaları, çatlak duvarlar, eğik direkler, sarkan kablolar, kırık camlar, devrilmiş çöp kutuları, yol çatlakları); yıkılmış bina, yaralı/ölü insan olmaz, gerçek bir binanın fotoğrafı değil.
 
 **Toplanma alanına varış:** Giriş noktasında tetik alanı → aileye kavuşma sahnesi → sonuç ekranı.
 
