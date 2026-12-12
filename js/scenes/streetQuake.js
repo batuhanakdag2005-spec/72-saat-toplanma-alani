@@ -7,6 +7,9 @@ import {
   SEGMENTS,
   JUNCTIONS,
   HAZARD,
+  DAMAGE_PILES,
+  OBSTACLE_A,
+  OBSTACLE_B,
   toWorld
 } from "./streetLayout.js";
 
@@ -78,7 +81,21 @@ function paint(spawn, kind, x, z, yaw) {
   else if (kind === "shard") shard(spawn, x, z, yaw);
 }
 
+function tallPile(spawn, pile) {
+  spawn.add("box", 0xb5523b, pile.x, 0.45, pile.z, pile.yaw, 2.2, 0.8, 1.3);
+  spawn.add("box", 0xf0ece4, pile.x, 1.05, pile.z, pile.yaw, 1.4, 0.55, 0.9);
+  spawn.add("box", 0x8a8078, pile.x, 1.5, pile.z, pile.yaw + 0.4, 0.8, 0.4, 0.55);
+}
+
+function roadBlock(spawn, item) {
+  spawn.add("box", 0xb5523b, item.x, 0.7, item.z, item.yaw, 3.4, 1.4, 2.4);
+  spawn.add("box", 0xc8c2b4, item.x, 0.55, item.z, item.yaw + 0.5, 2.8, 0.25, 1.3);
+}
+
 export function addQuake(spawn) {
+  for (const pile of DAMAGE_PILES) tallPile(spawn, pile);
+  roadBlock(spawn, OBSTACLE_A);
+  roadBlock(spawn, OBSTACLE_B);
   const yardExit = toWorld(YARD.yaw, YARD.x, YARD.z, -4.2, 1.1);
   cluster(spawn, yardExit.x, yardExit.z, YARD.yaw);
   slab(spawn, yardExit.x, yardExit.z, YARD.yaw);

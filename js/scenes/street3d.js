@@ -5,6 +5,7 @@ import { addRoads } from "./streetRoads.js";
 import { addBuildings } from "./streetBuildings.js";
 import { addProps } from "./streetProps.js";
 import { addQuake, createBlink } from "./streetQuake.js";
+import { createStreetEvents } from "./streetEvents.js";
 
 function createSpawner(scene, trackGeometry, trackMaterial) {
   const box = new THREE.BoxGeometry(1, 1, 1);
@@ -21,16 +22,18 @@ function createSpawner(scene, trackGeometry, trackMaterial) {
   trackMaterial(blinkMat);
   let meshCount = 0;
 
-  function material(color) {
-    const mat = new THREE.MeshLambertMaterial({ color });
+  function material(color, basic) {
+    const mat = basic
+      ? new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.55 })
+      : new THREE.MeshLambertMaterial({ color });
     trackMaterial(mat);
     return mat;
   }
 
-  function add(shape, color, x, y, z, yaw, sx, sy, sz, rx) {
-    const key = shape + ":" + color;
+  function add(shape, color, x, y, z, yaw, sx, sy, sz, rx, basic) {
+    const key = (basic ? "basic:" : "lambert:") + shape + ":" + color;
     if (!buckets.has(key)) buckets.set(key, []);
-    buckets.get(key).push({ x, y, z, yaw: yaw || 0, sx, sy, sz, rx: rx || 0 });
+    buckets.get(key).push({ x, y, z, yaw: yaw || 0, sx, sy, sz, rx: rx || 0, basic: Boolean(basic) });
   }
 
   function hazard(x, z, yaw) {
@@ -55,9 +58,11 @@ function createSpawner(scene, trackGeometry, trackMaterial) {
   function build() {
     for (const [key, items] of buckets) {
       if (items.length === 0) continue;
-      const shape = key.slice(0, key.indexOf(":"));
-      const color = Number(key.slice(key.indexOf(":") + 1));
-      const mesh = new THREE.InstancedMesh(geos[shape], material(color), items.length);
+      const basic = key.startsWith("basic:");
+      const body = basic ? key.slice(6) : key.slice(8);
+      const shape = body.slice(0, body.indexOf(":"));
+      const color = Number(body.slice(body.indexOf(":") + 1));
+      const mesh = new THREE.InstancedMesh(geos[shape], material(color, basic), items.length);
       items.forEach((item, index) => {
         dummy.position.set(item.x, item.y, item.z);
         dummy.rotation.set(item.rx, item.yaw, 0);
@@ -94,9 +99,20 @@ export function createStreetScene(context) {
   spawn.build();
 
   let fired = false;
+  const events = createStreetEvents(camera, context);
+  let prevShake = { x: 0, z: 0 };
 
   function update(dt) {
+    camera.position.x -= prevShake.x;
+    camera.position.z -= prevShake.z;
+    prevShake = { x: 0, z: 0 };
     spawn.update(dt);
+    events.update(dt);
+    const offset = events.shakeOffset();
+    camera.position.x += offset.x;
+    camera.position.z += offset.z;
+    prevShake = offset;
+    if (events.isCrouching()) camera.position.y = 1.0;
     if (fired) return;
     if (typeof context.isPlayActive === "function" && !context.isPlayActive()) return;
     if (!isInsideAssemblyZone(camera.position.x, camera.position.z)) return;
@@ -105,6 +121,7 @@ export function createStreetScene(context) {
   }
 
   function dispose() {
+    events.dispose();
     for (const light of lights) scene.remove(light);
     scene.traverse((obj) => {
       if (obj.isInstancedMesh || obj.isMesh) {
@@ -118,5 +135,17 @@ export function createStreetScene(context) {
     scene.fog = null;
   }
 
-  return { scene, camera, update, dispose, isWalkable };
+  function walkable(x, z) {
+    if (events.blocksWalking()) return false;
+    return isWalkable(x, z);
+  }
+
+  return {
+    scene,
+    camera,
+    update,
+    dispose,
+    isWalkable: walkable,
+    getEventResults: () => events.getResults()
+  };
 }

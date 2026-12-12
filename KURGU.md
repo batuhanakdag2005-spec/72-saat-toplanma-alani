@@ -43,6 +43,7 @@ Ekranlar arasında kısa HTML geçiş kartı olur ("Evden çıkıyorsun…"). Sa
 | **B** | Çantayı aç/kapat |
 | **T** | Telefonu aç/kapat |
 | **Esc** | Duraklat. Fare serbest kalır, odaklanabilir **"Devam et"** düğmesi çıkar |
+| **C** | Yalnızca mahalledeki artçı sarsıntıda, basılı tutulunca çömelme |
 
 - Ekranda her zaman kısa bir ipucu satırı olur. Çalışan tuşları gösterir (adım 1'de sadece WASD, fare, Esc).
 - Çanta, telefon, geri bildirim ve duraklatma ekranı normal HTML `<button>`'lardır: Tab ile gezilir, odak görünür.

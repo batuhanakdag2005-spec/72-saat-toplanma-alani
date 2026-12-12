@@ -1,5 +1,6 @@
 import { createControls } from "./core/controls.js";
 import { createStreetScene } from "./scenes/street3d.js";
+import { createStreetEvent } from "./ui/streetEvent.js";
 
 const STREET_HINT = "WASD: yürü · Fare: bak · B: çanta · T: telefon · Esc: duraklat";
 const STREET_START_TEXT = "Mahalleye çıktın. Başlamak için ekrana tıkla";
@@ -24,6 +25,10 @@ function handleArrival(env, streetScene) {
     const battery = typeof env.getBattery === "function"
       ? env.getBattery()
       : env.streetHandoff.battery;
+    if (streetScene.getEventResults && env.streetHandoff) {
+      env.streetHandoff.events = streetScene.getEventResults();
+    }
+    if (typeof env.disposeStreetEvent === "function") env.disposeStreetEvent();
     env.exitDialog.showAssemblyPlaceholder({ bagCount, battery });
   }, 0);
 }
@@ -34,10 +39,21 @@ export function beginStreet(env) {
   env.showMessage(STREET_START_TEXT, { persistent: true });
   env.setPhase("street");
 
+  const streetEvent = createStreetEvent({
+    container: env.gameView,
+    onPanelOpenChange: env.handlePanelOpenChange
+  });
+  if (typeof env.setStreetEvent === "function") env.setStreetEvent(streetEvent);
+
   let streetScene = null;
   streetScene = createStreetScene({
     showMessage: env.showMessage,
+    setHint: env.setHint,
+    streetHint: STREET_HINT,
     isPlayActive: env.isPlayActive,
+    isPanelOpen: () => streetEvent.isOpen() || env.isAnyPanelOpen(),
+    openDecision: (data, onAnswered) => streetEvent.openDecision(data, onAnswered),
+    openFeedback: (data, onClose) => streetEvent.openFeedback(data, onClose),
     onAssemblyReached: () => handleArrival(env, streetScene)
   });
 

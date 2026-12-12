@@ -7,6 +7,7 @@ import {
   YARD,
   PARK,
   Y_POINT,
+  LAYOUT_SCALE,
   toWorld
 } from "./streetLayout.js";
 
@@ -79,7 +80,7 @@ function drawStripes(spawn, mark) {
 }
 
 export function addRoads(spawn) {
-  spawn.add("box", GROUND, 60, -0.12, 180, 0, 320, 0.2, 480);
+  spawn.add("box", GROUND, 60 * LAYOUT_SCALE, -0.12, 180 * LAYOUT_SCALE, 0, 320 * LAYOUT_SCALE, 0.2, 480 * LAYOUT_SCALE);
   for (const seg of SEGMENTS) drawCorridor(spawn, seg);
   for (const seg of DRAW_EXTRA) drawCorridor(spawn, seg);
   for (const joint of JUNCTIONS) {

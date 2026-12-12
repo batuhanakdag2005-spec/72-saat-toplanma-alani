@@ -15,7 +15,9 @@ export {
   KINDER,
   GLASS,
   PARK,
-  Y_POINT
+  Y_POINT,
+  LAYOUT_SCALE,
+  BARRIER
 } from "./streetPaths.js";
 
 import {
@@ -28,6 +30,8 @@ import {
   GLASS,
   PARK,
   Y_POINT,
+  LAYOUT_SCALE,
+  BARRIER,
   toWorld,
   inRect
 } from "./streetPaths.js";
@@ -100,9 +104,11 @@ function styleFor(index) {
 
 SEGMENTS.forEach((seg, index) => {
   const style = styleFor(index);
-  for (let dist = 8; dist < seg.len - 8; dist += style.step) {
+  if (seg.len < 10) return;
+  const margin = seg.len < 18 ? 2.5 : 8;
+  for (let dist = margin; dist < seg.len - margin; dist += style.step) {
     for (const side of [-1, 1]) {
-      const w = Math.max(8, style.step - style.gap);
+      const w = seg.len < 18 ? 6 : Math.max(8, style.step - style.gap);
       const d = 9 + rand() * 2;
       const floors = style.floors[0] + Math.floor(rand() * (style.floors[1] - style.floors[0] + 1));
       const hx = w / 2;
@@ -161,10 +167,10 @@ for (const car of CARS) addBlock(car.x, car.z, car.yaw, 2.1, 0.9);
 const hazardSeg = SEGMENTS[13];
 const hazardPoint = toWorld(
   hazardSeg.yaw,
-  hazardSeg.ax + hazardSeg.ux * 36,
-  hazardSeg.az + hazardSeg.uz * 36,
+  hazardSeg.ax + hazardSeg.ux * 36 * LAYOUT_SCALE,
+  hazardSeg.az + hazardSeg.uz * 36 * LAYOUT_SCALE,
   0,
-  4.2
+  6
 );
 export const HAZARD = Object.freeze({ x: hazardPoint.x, z: hazardPoint.z, yaw: hazardSeg.yaw });
 addBlock(HAZARD.x, HAZARD.z, HAZARD.yaw, 2.1, 0.9);
@@ -183,8 +189,8 @@ function nearRoad(seg, x, z, width) {
 const plaza = JUNCTIONS[0];
 for (let i = 0; i < 48; i += 1) {
   const angle = (i / 48) * Math.PI * 2;
-  const x = plaza.x + Math.cos(angle) * 12.2;
-  const z = plaza.z + Math.sin(angle) * 12.2;
+  const x = plaza.x + Math.cos(angle) * (plaza.r - 0.8);
+  const z = plaza.z + Math.sin(angle) * (plaza.r - 0.8);
   if (nearRoad(SEGMENTS[8], x, z, 5.5) || nearRoad(SEGMENTS[13], x, z, 8)) continue;
   addBlock(x, z, 0, 0.7, 0.7);
 }
@@ -222,8 +228,48 @@ export const ASSEMBLY_TRIGGER = Object.freeze({
 });
 for (const gate of MOUTHS) addBlock(gate.barX, gate.barZ, gate.barYaw, 0.6, 3.2);
 
-const endBarrier = toWorld(PARK.yaw, 68.81, 353.49, 0, 0);
-addBlock(endBarrier.x, endBarrier.z, PARK.yaw, 0.8, 6);
+addBlock(BARRIER.x, BARRIER.z, BARRIER.yaw, 0.8, 6);
+
+function edgePile(seg, t, side) {
+  const dist = Math.max(2, Math.min(seg.len - 2, seg.len * t));
+  const p = toWorld(seg.yaw, seg.ax + seg.ux * dist, seg.az + seg.uz * dist, 0, side * (seg.half - 0.7));
+  return { x: p.x, z: p.z, yaw: seg.yaw };
+}
+
+export const DAMAGE_PILES = [];
+for (const index of [0, 1, 2, 4, 5, 6, 7, 8, 9, 11, 13, 18]) {
+  const seg = SEGMENTS[index];
+  if (!seg || seg.len < 8) continue;
+  for (const spot of [0.35, 0.72]) {
+    const pile = edgePile(seg, spot, spot < 0.5 ? 1 : -1);
+    DAMAGE_PILES.push(pile);
+    addBlock(pile.x, pile.z, pile.yaw, 1.2, 0.7);
+  }
+}
+
+function obstacleAt(seg, t, side) {
+  const dist = seg.len * t;
+  const p = toWorld(seg.yaw, seg.ax + seg.ux * dist, seg.az + seg.uz * dist, 0, side * 1.8);
+  return { x: p.x, z: p.z, yaw: seg.yaw, side };
+}
+
+export const OBSTACLE_A = obstacleAt(SEGMENTS[6], 0.6, 1);
+export const OBSTACLE_B = obstacleAt(SEGMENTS[11], 0.5, 1);
+addBlock(OBSTACLE_A.x, OBSTACLE_A.z, OBSTACLE_A.yaw, 2.2, 1.5);
+addBlock(OBSTACLE_B.x, OBSTACLE_B.z, OBSTACLE_B.yaw, 2.2, 1.5);
+const neighbourSeg = SEGMENTS[18];
+const neighbourPoint = toWorld(
+  neighbourSeg.yaw,
+  neighbourSeg.ax + neighbourSeg.ux * 18,
+  neighbourSeg.az + neighbourSeg.uz * 18,
+  0,
+  -6
+);
+export const NEIGHBOUR = Object.freeze({
+  x: neighbourPoint.x,
+  z: neighbourPoint.z,
+  yaw: neighbourSeg.yaw
+});
 
 function medianBlocks(x, z) {
   if (Math.hypot(x - Y_POINT.x, z - Y_POINT.z) < 2.5) return false;

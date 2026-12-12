@@ -5,6 +5,7 @@ import {
   GLASS,
   SEGMENTS,
   JUNCTIONS,
+  LAYOUT_SCALE,
   toWorld
 } from "./streetLayout.js";
 
@@ -54,9 +55,15 @@ function addYard(spawn) {
 }
 
 function addKinder(spawn) {
-  spawn.add("box", 0xf7f7f7, KINDER.x, 3, KINDER.z, KINDER.yaw, 10, 6, 8);
+  spawn.add("box", 0xffb000, KINDER.x, 3.2, KINDER.z, KINDER.yaw, 10, 6.4, 8);
+  const green = toWorld(KINDER.yaw, KINDER.x, KINDER.z, -2.4, -4.15);
+  const blue = toWorld(KINDER.yaw, KINDER.x, KINDER.z, 2.4, -4.15);
+  const yellow = toWorld(KINDER.yaw, KINDER.x, KINDER.z, 0, -4.2);
+  spawn.add("box", 0x7cde6a, green.x, 2.2, green.z, KINDER.yaw, 3.2, 3.2, 0.28);
+  spawn.add("box", 0x4aa3ff, blue.x, 4.2, blue.z, KINDER.yaw, 3.2, 2.4, 0.28);
+  spawn.add("box", 0xffe14a, yellow.x, 5.5, yellow.z, KINDER.yaw, 4.2, 1.1, 0.28);
   const frame = toWorld(KINDER.yaw, KINDER.x, KINDER.z, 0, -4.1);
-  spawn.add("box", 0xd2653a, frame.x, 3.2, frame.z, KINDER.yaw, 7, 2.2, 0.12);
+  spawn.add("box", 0xe23b3b, frame.x, 3.2, frame.z, KINDER.yaw, 7.4, 2.4, 0.16);
   const wall = toWorld(KINDER.yaw, KINDER.x, KINDER.z, 0, -5.4);
   spawn.add("box", 0xc8c2b4, wall.x, 0.7, wall.z, KINDER.yaw, 12, 1.3, 0.4);
   spawn.add("box", 0x2f6a32, wall.x, 1.55, wall.z, KINDER.yaw, 11, 0.7, 0.7);
@@ -66,17 +73,22 @@ function addKinder(spawn) {
   }
   spawn.add("box", 0x2a2a2a, KINDER.x, 1.2, wall.z, KINDER.yaw, 1.6, 1.5, 0.08);
   const pin = toWorld(KINDER.yaw, KINDER.x, KINDER.z, -4, -2);
-  spawn.add("cyl", 0x3d6ea8, pin.x, 2.2, pin.z, 0, 0.28, 4.2, 0.28);
+  spawn.add("cyl", 0x3d6ea8, pin.x, 3.5, pin.z, 0, 0.36, 7, 0.36);
   for (let i = 0; i < 4; i += 1) {
-    const arm = toWorld(KINDER.yaw + i * 1.57, pin.x, pin.z, 0.9, 0);
-    spawn.add("box", i % 2 ? 0xc43b3b : 0x3d6ea8, arm.x, 4.1, arm.z, KINDER.yaw + i, 1.5, 0.08, 0.28);
+    const arm = toWorld(KINDER.yaw + i * 1.57, pin.x, pin.z, 1.6, 0);
+    spawn.add("box", i % 2 ? 0xc43b3b : 0x3d6ea8, arm.x, 6.6, arm.z, KINDER.yaw + i, 3, 0.12, 0.36);
   }
+  const slide = toWorld(KINDER.yaw, KINDER.x, KINDER.z, 7, 1);
+  spawn.add("box", 0xffe14a, slide.x, 1.1, slide.z, KINDER.yaw, 2.2, 0.2, 1, 0.6);
+  const swing = toWorld(KINDER.yaw, KINDER.x, KINDER.z, 7, -2);
+  spawn.add("box", 0xf4f4f4, swing.x, 2.2, swing.z, KINDER.yaw, 2.4, 0.1, 0.1);
 }
 
 function addGlass(spawn) {
-  spawn.add("box", 0x2c3640, GLASS.x, 6, GLASS.z, GLASS.yaw, 22, 12, 10);
-  for (let band = 1; band <= 3; band += 1) {
-    spawn.add("box", 0x8a939c, GLASS.x, band * 3, GLASS.z, GLASS.yaw, 22.2, 0.35, 10.2);
+  spawn.add("box", 0x14304f, GLASS.x, 8.5, GLASS.z, GLASS.yaw, 22, 17, 10);
+  spawn.add("box", 0x14304f, GLASS.x, 16.2, GLASS.z, GLASS.yaw, 12, 4, 7);
+  for (let band = 1; band <= 5; band += 1) {
+    spawn.add("box", 0x6fa8d8, GLASS.x, band * 2.8, GLASS.z, GLASS.yaw, 22.3, 0.4, 10.3);
   }
   const terrace = toWorld(GLASS.yaw, GLASS.x, GLASS.z, 0, 6.2);
   spawn.add("box", 0xd9d3c8, terrace.x, 0.25, terrace.z, GLASS.yaw, 14, 0.3, 4);
@@ -91,7 +103,7 @@ function addGlass(spawn) {
   spawn.add("cyl", 0x8a6a3b, palm.x, 2.2, palm.z, 0, 0.28, 4.4, 0.28);
   spawn.add("cone", 0x2f6a32, palm.x, 5, palm.z, 0, 1.8, 2, 1.8);
   const seg = SEGMENTS[7];
-  const banded = toWorld(seg.yaw, seg.ax + seg.ux * 62, seg.az + seg.uz * 62, 0, -18);
+  const banded = toWorld(seg.yaw, seg.ax + seg.ux * 62 * LAYOUT_SCALE, seg.az + seg.uz * 62 * LAYOUT_SCALE, 0, -18);
   spawn.add("box", 0xd8c4a4, banded.x, 3, banded.z, seg.yaw, 16, 6, 8);
   spawn.add("box", 0xa8a29a, banded.x, 6.2, banded.z, seg.yaw, 16.2, 0.5, 8.2);
   spawn.add("box", 0x8a7a90, banded.x, 7.2, banded.z, seg.yaw, 16.2, 1.2, 8.2);
@@ -99,7 +111,7 @@ function addGlass(spawn) {
 
 function addFlagRow(spawn) {
   const seg = SEGMENTS[13];
-  const p = toWorld(seg.yaw, seg.ax + seg.ux * 22, seg.az + seg.uz * 22, 0, -(seg.half + 7));
+  const p = toWorld(seg.yaw, seg.ax + seg.ux * 22 * LAYOUT_SCALE, seg.az + seg.uz * 22 * LAYOUT_SCALE, 0, -(seg.half + 7));
   spawn.add("box", 0xd8cfc4, p.x, 4.2, p.z, seg.yaw, 20, 8.4, 7);
   for (let i = -4; i <= 4; i += 1) {
     const flag = toWorld(seg.yaw, p.x, p.z, i * 2.1, 3.6);
@@ -114,7 +126,7 @@ function addFlagRow(spawn) {
 function addDistant(spawn) {
   const ring = [
     [-40, 40], [180, 20], [190, 180], [160, 330], [-30, 300], [40, 400]
-  ];
+  ].map(([x, z]) => [x * LAYOUT_SCALE, z * LAYOUT_SCALE]);
   for (const [x, z] of ring) {
     spawn.add("box", 0xcfc6b8, x, 14, z, 0.4, 16, 28, 12);
   }

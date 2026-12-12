@@ -80,9 +80,9 @@ Keep this layout; do not invent deeper trees without asking.
     main.js              # entry module: screens, scene switching
     streetPhase.js       # mahalle başlangıcı ve varış
     core/  battery.js  hud.js  engine.js  controls.js
-    data/  houseData.js  decisionData.js
-    scenes/  house3d.js  houseLighting.js  houseLayout.js  houseFurniture.js  houseItems.js  itemModels.js  houseExit.js  street3d.js  streetPaths.js  streetLayout.js  streetRoads.js  streetBuildings.js  streetProps.js  streetQuake.js  streetLighting.js
-    ui/  bag.js  phone.js  exitDialog.js  result.js
+    data/  houseData.js  decisionData.js  streetEventData.js
+    scenes/  house3d.js  houseLighting.js  houseLayout.js  houseFurniture.js  houseItems.js  itemModels.js  houseExit.js  street3d.js  streetPaths.js  streetLayout.js  streetRoads.js  streetBuildings.js  streetProps.js  streetQuake.js  streetLighting.js  streetEvents.js
+    ui/  bag.js  phone.js  exitDialog.js  streetEvent.js  result.js
   assets/textures/       # later, student's own photos only
   content/               # AFAD-sourced facts
 ```
@@ -97,7 +97,7 @@ Keep this layout; do not invent deeper trees without asking.
 - Semantic HTML. Interactive UI is a real `<button>`. Overlays (feedback, bag, phone, pause, result) are HTML, not drawn in 3D. **No `innerHTML` with dynamic strings**; use `textContent` and DOM APIs. When a list re-renders, keep keyboard focus on a sensible element.
 - **Battery:** only `js/core/battery.js` holds the value. API: `getBattery()`, `spendBattery(amount)`, `onBatteryChange(callback)`, `resetBattery()`. Start 15, never below 0. `hud.js` renders from `onBatteryChange`, also as text "Şarj: %X". Costs live as named constants in one place.
 - **Confirmed economy (game design, confirmed 7 Dec 2026; see `KURGU.md` §4):** flashlight = 1% on first entry to each room; map open = 2%; SMS = 1% (first SMS adds score); voice call = 3% and never connects (network load); at 0% the phone is off (map and messages disabled) but the game stays finishable; picking items and walking are free; wrong choices never change the battery. Do not change these numbers on your own.
-- **Controls:** WASD and arrow keys move, mouse look via PointerLock, **E** interact, **B** bag, **T** phone, **Esc** pause (pointer released, focusable "Devam et" button). Show only the keys that work in the current step. Desktop only.
+- **Controls:** WASD and arrow keys move, mouse look via PointerLock, **E** interact, **B** bag, **T** phone, **C** crouch during the aftershock event (street), **Esc** pause (pointer released, focusable "Devam et" button). Show only the keys that work in the current step. Desktop only.
 - **Performance:** low-poly boxes, shared geometries/materials, no shadow maps, `renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5))`, ≤~200 meshes per scene, loop paused when the game is paused or the tab is hidden.
 - **Accessibility:** good contrast; meaning never by color alone (✓ Doğru / ✕ Yanlış with words); visible focus; every HTML panel operable with Tab/Enter; battery also as text; respect `prefers-reduced-motion`.
 - Comment only when the reason is not obvious. Do not reformat unrelated files. Change only what the current task needs. No new dependency, library, or font without asking.

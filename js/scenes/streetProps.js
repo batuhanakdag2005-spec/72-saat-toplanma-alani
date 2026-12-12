@@ -11,6 +11,8 @@ import {
   JUNCTIONS,
   SEGMENTS,
   TAXI,
+  LAYOUT_SCALE,
+  NEIGHBOUR,
   toWorld
 } from "./streetLayout.js";
 
@@ -35,16 +37,19 @@ function addStop(spawn, x, z, yaw) {
 }
 
 function addPitch(spawn) {
-  spawn.add("box", 0x3f8f4a, PITCH.x, 0.08, PITCH.z, PITCH.yaw, PITCH.hx * 2, 0.08, PITCH.hz * 2);
-  const fenceZ = PITCH.hz + 4;
+  spawn.add("box", 0x2fd04a, PITCH.x, 0.1, PITCH.z, PITCH.yaw, PITCH.hx * 2, 0.1, PITCH.hz * 2);
+  spawn.add("box", 0xffffff, PITCH.x, 0.16, PITCH.z, PITCH.yaw, 0.2, 0.04, PITCH.hz * 2);
+  spawn.add("box", 0xffffff, PITCH.x, 0.16, PITCH.z, PITCH.yaw, PITCH.hx * 2, 0.04, 0.2);
+  const fenceZ = PITCH.hz + 2.5;
   for (const side of [-1, 1]) {
     const line = toWorld(PITCH.yaw, PITCH.x, PITCH.z, 0, side * fenceZ);
     spawn.add("box", 0x222222, line.x, 0.35, line.z, PITCH.yaw, PITCH.hx * 2, 0.35, 0.28);
     spawn.add("box", 0xf2f2f2, line.x, 0.7, line.z, PITCH.yaw, PITCH.hx * 2, 0.28, 0.28);
-    spawn.add("box", 0x2f6a32, line.x, 2.3, line.z, PITCH.yaw, PITCH.hx * 2, 2.4, 0.08);
+    spawn.add("box", 0x3dff6a, line.x, 3, line.z, PITCH.yaw, PITCH.hx * 2, 4, 0.08, 0, true);
     for (let i = -3; i <= 3; i += 1) {
       const post = toWorld(PITCH.yaw, PITCH.x, PITCH.z, i * 4, side * fenceZ);
-      spawn.add("box", 0xb0b0b0, post.x, 2, post.z, PITCH.yaw, 0.12, 4, 0.12);
+      spawn.add("box", 0xb0b0b0, post.x, 2.6, post.z, PITCH.yaw, 0.14, 5.2, 0.14);
+      spawn.add("box", 0xfff4e0, post.x, 5.4, post.z, PITCH.yaw, 0.8, 0.25, 0.5);
     }
   }
   for (const end of [-1, 1]) {
@@ -67,16 +72,17 @@ function addPark(spawn) {
   const pathB = toWorld(PARK.yaw, PARK.x, PARK.z, 3, -1);
   spawn.add("box", 0xd5d2cc, pathA.x, 0.16, pathA.z, PARK.yaw + 0.5, 8, 0.05, 1.2);
   spawn.add("box", 0xd5d2cc, pathB.x, 0.16, pathB.z, PARK.yaw - 0.4, 7, 0.05, 1.1);
-  for (const side of [-1, 1]) {
-    const bench = toWorld(PARK.yaw, PARK.x, PARK.z, side * 3, -1);
+  for (const spot of [[-3, -1], [3, -1], [-3, 2], [3, 2]]) {
+    const bench = toWorld(PARK.yaw, PARK.x, PARK.z, spot[0], spot[1]);
     spawn.add("box", 0x8a6a3b, bench.x, 0.45, bench.z, PARK.yaw, 1.6, 0.12, 0.45);
   }
   const bin = toWorld(PARK.yaw, PARK.x, PARK.z, -6, -2);
   spawn.add("box", 0x2f5f8a, bin.x, 0.7, bin.z, PARK.yaw, 0.7, 1.2, 0.55);
   spawn.add("box", 0xf4f4f4, bin.x, 0.7, bin.z, PARK.yaw, 0.3, 1.2, 0.56);
   const board = toWorld(PARK.yaw, PARK.x, PARK.z, 8, -2);
-  spawn.add("cyl", 0x666666, board.x, 1.6, board.z, 0, 0.12, 3.2, 0.12);
-  spawn.add("box", 0x2f9e4a, board.x, 3.1, board.z, PARK.yaw, 0.9, 0.7, 0.08);
+  spawn.add("cyl", 0x666666, board.x, 3.5, board.z, 0, 0.12, 7, 0.12);
+  spawn.add("box", 0x2f9e4a, board.x, 6.2, board.z, PARK.yaw, 2.4, 1.6, 0.1);
+  spawn.add("box", 0xf4f4f4, board.x, 6.2, board.z, PARK.yaw, 1.8, 1.1, 0.12);
   for (const block of PARK_EDGE) {
     spawn.add("box", 0x8d8d8d, block.x, 0.35, block.z, PARK.yaw, 0.7, 0.5, 0.45);
   }
@@ -94,7 +100,7 @@ function addPlazaEdge(spawn) {
   const h = JUNCTIONS[0];
   const pitch = SEGMENTS[8];
   const avenue = SEGMENTS[13];
-  const radius = 12.4;
+  const radius = h.r - 0.6;
   for (let i = 0; i < 28; i += 1) {
     const angle = (i / 28) * Math.PI * 2;
     const x = h.x + Math.cos(angle) * radius;
@@ -125,7 +131,7 @@ export function addProps(spawn) {
   const yardStop = toWorld(YARD.yaw, YARD.x, YARD.z, -2, -4);
   addStop(spawn, yardStop.x, yardStop.z, YARD.yaw);
   const slopeSeg = SEGMENTS[2];
-  const slope = toWorld(slopeSeg.yaw, slopeSeg.ax + slopeSeg.ux * 16, slopeSeg.az + slopeSeg.uz * 16, 0, slopeSeg.half + 3);
+  const slope = toWorld(slopeSeg.yaw, slopeSeg.ax + slopeSeg.ux * 16 * LAYOUT_SCALE, slopeSeg.az + slopeSeg.uz * 16 * LAYOUT_SCALE, 0, slopeSeg.half + 3);
   spawn.add("box", 0x6f8f55, slope.x, 1.2, slope.z, slopeSeg.yaw, 6, 2.2, 4);
   spawn.add("box", 0xb7b1a4, slope.x, 0.6, slope.z, slopeSeg.yaw, 6, 1.1, 0.4);
   spawn.add("box", 0xe2c14a, slope.x, 2.4, slope.z, slopeSeg.yaw, 2.2, 1.1, 1.2);
@@ -133,7 +139,7 @@ export function addProps(spawn) {
   spawn.add("cyl", 0x6b4a32, bare.x, 2.2, bare.z, 0, 0.35, 4.4, 0.35);
   spawn.add("box", 0x6b4a32, bare.x, 4.2, bare.z, PITCH.yaw, 0.12, 1.4, 0.12);
   const pineSeg = SEGMENTS[14];
-  const pine = toWorld(pineSeg.yaw, pineSeg.ax + pineSeg.ux * 18, pineSeg.az + pineSeg.uz * 18, 0, pineSeg.half - 0.4);
+  const pine = toWorld(pineSeg.yaw, pineSeg.ax + pineSeg.ux * 18 * LAYOUT_SCALE, pineSeg.az + pineSeg.uz * 18 * LAYOUT_SCALE, 0, pineSeg.half - 0.4);
   spawn.add("cyl", 0x5c4030, pine.x, 2.4, pine.z, pineSeg.yaw, 0.3, 5, 0.3, 0.35);
   spawn.add("cone", 0x1f4d28, pine.x, 5.2, pine.z, 0, 2.2, 3.2, 2.2);
   addCar(spawn, TAXI, 0xe2c14a);
@@ -142,6 +148,10 @@ export function addProps(spawn) {
   addPlazaEdge(spawn);
   addJunctionKit(spawn, Y_POINT, SEGMENTS[15].yaw, 0xe2c14a);
   addJunctionKit(spawn, JUNCTIONS[1], SEGMENTS[17].yaw, 0xd8d4cc);
+  spawn.add("box", 0xd8c4a4, NEIGHBOUR.x, 2.4, NEIGHBOUR.z, NEIGHBOUR.yaw, 3.2, 4.8, 1.2);
+  spawn.add("box", 0xe2c14a, NEIGHBOUR.x, 3.2, NEIGHBOUR.z, NEIGHBOUR.yaw, 3.6, 0.2, 1.6);
+  spawn.add("box", 0xe2c14a, NEIGHBOUR.x, 5.2, NEIGHBOUR.z, NEIGHBOUR.yaw, 0.35, 1.6, 0.35);
+  spawn.add("box", 0xe2c14a, NEIGHBOUR.x, 4.5, NEIGHBOUR.z, NEIGHBOUR.yaw, 0.9, 0.28, 0.2);
   const sj = JUNCTIONS[1];
   const shop = toWorld(SEGMENTS[17].yaw, sj.x, sj.z, -10, 12);
   spawn.add("box", 0xf0e6d4, shop.x, 2.2, shop.z, SEGMENTS[17].yaw, 8, 4.4, 6);

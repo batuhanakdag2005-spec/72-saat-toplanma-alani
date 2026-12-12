@@ -65,12 +65,14 @@ function startGame() {
   let bag = null;
   let phone = null;
   let exitDialog = null;
+  let streetEvent = null;
 
   function isAnyPanelOpen() {
     return Boolean(
       (bag && bag.isOpen()) ||
       (phone && phone.isOpen()) ||
-      (exitDialog && exitDialog.isOpen())
+      (exitDialog && exitDialog.isOpen()) ||
+      (streetEvent && streetEvent.isOpen())
     );
   }
 
@@ -132,6 +134,15 @@ function startGame() {
         streetHandoff,
         getBagCount: () => bag.getItems().length,
         getBattery,
+        gameView,
+        handlePanelOpenChange,
+        setStreetEvent: (next) => {
+          streetEvent = next;
+        },
+        disposeStreetEvent: () => {
+          if (streetEvent) streetEvent.dispose();
+          streetEvent = null;
+        },
         setHint,
         showMessage,
         handleFirstLock,
