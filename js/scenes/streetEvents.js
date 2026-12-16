@@ -85,17 +85,17 @@ export function createStreetEvents(camera, context, people) {
     if (results.obstacle) return;
     for (const entry of debris) {
       const dist = Math.hypot(x - entry.item.x, z - entry.item.z);
-      if (dist < 8 && !entry.near) {
+      if (dist < 8 && !entry.near && !extras.blocksMessages()) {
         entry.near = true;
         context.showMessage(DEBRIS.warning);
       }
       if (entry.near && !entry.result) debrisBusy = true;
-      if (!entry.result && dist < 4 && localZ(entry.item, x, z) > 0.3) {
+      if (!entry.result && dist < 4 && localZ(entry.item, x, z) > 0.3 && !extras.blocksMessages()) {
         entry.result = "danger";
         results.obstacle = "danger";
         context.showMessage(DEBRIS.danger);
         debrisBusy = false;
-      } else if (!entry.result && entry.near && dist > 11) {
+      } else if (!entry.result && entry.near && dist > 11 && !extras.blocksMessages()) {
         entry.result = "safe";
         results.obstacle = "safe";
         context.showMessage(DEBRIS.safe);
@@ -138,7 +138,7 @@ export function createStreetEvents(camera, context, people) {
     const past = dx * Math.cos(NEIGHBOUR.yaw) - dz * Math.sin(NEIGHBOUR.yaw) > 4;
     if (neighbourPhase !== "done" && !past) return;
     const dist = Math.hypot(camera.position.x - PARK.x, camera.position.z - PARK.z);
-    if (dist < 30) {
+    if (dist < 30 && !extras.blocksMessages()) {
       parkShown = true;
       context.showMessage(PARK_MESSAGE);
     }
@@ -166,7 +166,8 @@ export function createStreetEvents(camera, context, people) {
         panel: context.isPanelOpen(),
         inYard: inYard(camera.position.x, camera.position.z),
         inJunction: inJunction(camera.position.x, camera.position.z),
-        play: context.isPlayActive()
+        play: context.isPlayActive(),
+        aftershockDone: results.aftershock !== null
       });
       if (phase === "idle" && walked >= AFTERSHOCK.distance && !inJunctionOrYard() && !neighbourBusy() && !debrisBusy && !context.isPanelOpen()) {
         phase = "shake";

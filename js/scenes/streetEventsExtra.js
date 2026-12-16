@@ -11,7 +11,6 @@ import {
   SEGMENTS,
   YARD,
   JUNCTIONS,
-  HAZARD,
   OBSTACLE_A,
   OBSTACLE_B,
   isWalkable,
@@ -55,6 +54,7 @@ export function createStreetExtras(camera, context, people) {
   let listening = false;
   let prompted = false;
   let phoneOpen = false;
+  let crowdAge = -1;
 
   function onKeyE(event) {
     if (event.code !== "KeyE" || event.repeat || phoneOpen) return;
@@ -107,15 +107,18 @@ export function createStreetExtras(camera, context, people) {
       }
       const x = info.x;
       const z = info.z;
-      if (!results.crowd && !people.crowdBusy() && info.travel >= 150 && !info.inJunction && gates(info, [OBSTACLE_A, OBSTACLE_B, HAZARD])) {
+      if (crowdAge >= 0 && crowdAge < 3) crowdAge += dt;
+      if (!results.crowd && !people.crowdBusy() && info.aftershockDone && info.play && !info.panel && !info.inYard && !info.shock && !info.neighbour && !info.debris) {
         if (people.startCrowd(camera)) {
           results.crowd = "seen";
           lastMark = info.travel;
+          crowdAge = 0;
           context.showMessage(CROWD_MESSAGE);
         }
       }
+      const quiet = crowdAge < 0 || crowdAge >= 3;
       // Telefon adımında SMS/arama düğmeleriyle birleştirilecek; Karar 2 iki kez gösterilmemeli.
-      if (!results.phone && results.crowd && !people.crowdBusy() && !phoneOpen && info.travel >= 200 && gates(info, [OBSTACLE_A, OBSTACLE_B])) {
+      if (quiet && !results.phone && results.crowd && !people.crowdBusy() && !phoneOpen && info.travel >= 200 && gates(info, [OBSTACLE_A, OBSTACLE_B])) {
         phoneOpen = true;
         context.showMessage(PHONE_LEAD);
         const battery = typeof context.getBattery === "function" ? context.getBattery() : 15;
@@ -162,6 +165,9 @@ export function createStreetExtras(camera, context, people) {
           context.showMessage(ELDER_ARRIVE);
         }
       }
+    },
+    blocksMessages() {
+      return crowdAge >= 0 && crowdAge < 3;
     },
     peopleState() {
       return { mode, isWalkable };

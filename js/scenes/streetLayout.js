@@ -314,6 +314,9 @@ export function isWalkable(x, z) {
   return true;
 }
 
+const busPoint = toWorld(SEGMENTS[15].yaw, Y_POINT.x, Y_POINT.z, -6, -6);
+addBlock(busPoint.x, busPoint.z, SEGMENTS[15].yaw, 4, 1.2);
+
 function warnClosedRoads() {
   for (let index = 0; index < SEGMENTS.length; index += 1) {
     const seg = SEGMENTS[index];

@@ -111,14 +111,19 @@ function addPlazaEdge(spawn) {
   }
 }
 
-function addJunctionKit(spawn, point, yaw, busColor) {
-  const bus = toWorld(yaw, point.x, point.z, 0, 6);
+function addJunctionKit(spawn, point, yaw, busColor, busAt) {
+  const busLx = busAt ? busAt[0] : 0;
+  const busLz = busAt ? busAt[1] : 6;
+  const bus = toWorld(yaw, point.x, point.z, busLx, busLz);
   spawn.add("box", busColor, bus.x, 1.5, bus.z, yaw, 8, 2.6, 2.4);
   const stop = toWorld(yaw, point.x, point.z, 6, 7.2);
   spawn.add("box", 0x6d6a64, stop.x, 1.3, stop.z, yaw, 3.2, 0.12, 1.4);
   spawn.add("box", 0x555555, stop.x, 2.3, stop.z, yaw, 0.12, 2.2, 0.12);
   for (const side of [-1, 1]) {
-    const pole = toWorld(yaw, point.x, point.z, side * 4, side * 5);
+    let lz = side * 5;
+    const lx = side * 4;
+    if (Math.abs(lx - busLx) < 4 && Math.abs(lz - busLz) < 1.2) lz = busLz + (busLz < 0 ? -2.4 : 2.4);
+    const pole = toWorld(yaw, point.x, point.z, lx, lz);
     spawn.add("cyl", 0x2a2a2a, pole.x, 2.2, pole.z, 0, 0.18, 4.4, 0.18);
     spawn.add("box", 0x1a1a1a, pole.x, 4.3, pole.z, yaw, 0.5, 0.9, 0.25);
   }
@@ -146,7 +151,7 @@ export function addProps(spawn) {
   addPitch(spawn);
   addPark(spawn);
   addPlazaEdge(spawn);
-  addJunctionKit(spawn, Y_POINT, SEGMENTS[15].yaw, 0xe2c14a);
+  addJunctionKit(spawn, Y_POINT, SEGMENTS[15].yaw, 0xe2c14a, [-6, -6]);
   addJunctionKit(spawn, JUNCTIONS[1], SEGMENTS[17].yaw, 0xd8d4cc);
   spawn.add("box", 0xd8c4a4, NEIGHBOUR.x, 2.4, NEIGHBOUR.z, NEIGHBOUR.yaw, 3.2, 4.8, 1.2);
   spawn.add("box", 0xe2c14a, NEIGHBOUR.x, 3.2, NEIGHBOUR.z, NEIGHBOUR.yaw, 3.6, 0.2, 1.6);

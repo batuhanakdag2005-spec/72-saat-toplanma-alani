@@ -6,12 +6,8 @@ import {
   toWorld,
   yawFromDir
 } from "./streetPaths.js";
-
-const COUNT = 53;
-const SKIN = [0xc68642, 0x8d5524, 0xe0ac69, 0x6b3a2a, 0xa86b45];
-const SHIRT = [0x3d5a80, 0x6b705c, 0x9a8c98, 0xb5838d, 0x4a5759];
-const PANT = [0x2b2d42, 0x3d405b, 0x5c4d3c];
-const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+import { createPeoplePainter } from "./streetPeopleDraw.js";
+import { isWalkable } from "./streetLayout.js";
 
 function onRoad(index, along, lateral) {
   const seg = SEGMENTS[index];
@@ -79,17 +75,28 @@ function buildFigs() {
   return { figs, blocks };
 }
 
-function stepToward(fig, tx, tz, speed, dt, isWalkable) {
+function crowdLineClear(px, pz, fx, fz, rx, rz, sign, dist) {
+  for (let i = 0; i < 6; i += 1) {
+    const lateral = sign * (2.5 + i * 0.35);
+    for (let ahead = dist - i * 0.6; ahead >= -12; ahead -= 1) {
+      if (!isWalkable(px + fx * ahead + rx * lateral, pz + fz * ahead + rz * lateral)) return false;
+    }
+    if (!isWalkable(px + fx * -12 + rx * lateral, pz + fz * -12 + rz * lateral)) return false;
+  }
+  return true;
+}
+
+function stepToward(fig, tx, tz, speed, dt, canWalk) {
   const dx = tx - fig.x;
   const dz = tz - fig.z;
   const dist = Math.hypot(dx, dz) || 1;
   const step = Math.min(speed * dt, dist);
   const nx = fig.x + (dx / dist) * step;
   const nz = fig.z + (dz / dist) * step;
-  const free = !isWalkable;
-  if (free || isWalkable(nx, nz)) { fig.x = nx; fig.z = nz; fig.stuck = 0; }
-  else if (isWalkable(nx, fig.z)) { fig.x = nx; fig.stuck = 0; }
-  else if (isWalkable(fig.x, nz)) { fig.z = nz; fig.stuck = 0; }
+  const free = !canWalk;
+  if (free || canWalk(nx, nz)) { fig.x = nx; fig.z = nz; fig.stuck = 0; }
+  else if (canWalk(nx, fig.z)) { fig.x = nx; fig.stuck = 0; }
+  else if (canWalk(fig.x, nz)) { fig.z = nz; fig.stuck = 0; }
   else { fig.stuck = (fig.stuck || 0) + dt; return false; }
   fig.yaw = yawFromDir(dx, dz);
   return true;
@@ -97,74 +104,18 @@ function stepToward(fig, tx, tz, speed, dt, isWalkable) {
 
 export function createStreetPeople(scene, trackGeometry, trackMaterial) {
   const { figs, blocks } = buildFigs();
-  const dummy = new THREE.Object3D();
-  const color = new THREE.Color();
-  const mat = new THREE.MeshLambertMaterial();
-  trackMaterial(mat);
-  const geos = {
-    body: new THREE.CylinderGeometry(0.5, 0.5, 1, 8),
-    head: new THREE.BoxGeometry(1, 1, 1),
-    leg: new THREE.BoxGeometry(1, 1, 1),
-    cane: new THREE.CylinderGeometry(0.5, 0.5, 1, 6)
-  };
-  for (const geo of Object.values(geos)) trackGeometry(geo);
-  const body = new THREE.InstancedMesh(geos.body, mat, COUNT);
-  const head = new THREE.InstancedMesh(geos.head, mat.clone(), COUNT);
-  const legL = new THREE.InstancedMesh(geos.leg, mat.clone(), COUNT);
-  const legR = new THREE.InstancedMesh(geos.leg, mat.clone(), COUNT);
-  const cane = new THREE.InstancedMesh(geos.cane, mat.clone(), COUNT);
-  for (const mesh of [head, legL, legR, cane]) trackMaterial(mesh.material);
-  figs.forEach((fig, index) => {
-    const elder = fig.role === "elder";
-    color.setHex(elder ? 0x9a9a9a : SKIN[index % SKIN.length]);
-    head.setColorAt(index, color);
-    color.setHex(SHIRT[index % SHIRT.length]);
-    body.setColorAt(index, color);
-    color.setHex(PANT[index % PANT.length]);
-    legL.setColorAt(index, color);
-    legR.setColorAt(index, color);
-    color.setHex(0x2a2a2a);
-    cane.setColorAt(index, color);
-  });
-  for (const mesh of [body, head, legL, legR, cane]) {
-    scene.add(mesh);
-    mesh.instanceColor.needsUpdate = true;
-  }
-
-  function put(mesh, index, x, y, z, yaw, rx, sx, sy, sz) {
-    dummy.position.set(x, y, z);
-    dummy.rotation.set(rx || 0, yaw, 0);
-    dummy.scale.set(sx, sy, sz);
-    dummy.updateMatrix();
-    mesh.setMatrixAt(index, dummy.matrix);
-  }
-
-  function paint() {
-    figs.forEach((fig, index) => {
-      const hidden = fig.state === "hidden";
-      const elder = fig.role === "elder";
-      const moving = fig.state === "walk" || fig.state === "run" || fig.mode === "follow" || fig.mode === "leave";
-      const bob = !reduced && moving ? Math.sin(fig.phase) * (fig.state === "run" ? 0.06 : 0.04) : 0;
-      const swing = !reduced && moving ? Math.sin(fig.phase) * (fig.state === "run" ? 0.8 : 0.45) : 0;
-      const s = hidden ? 0 : 1;
-      const bodyY = elder ? 0.9 : 1.0;
-      const side = toWorld(fig.yaw, fig.x, fig.z, 0.12, 0);
-      const other = toWorld(fig.yaw, fig.x, fig.z, -0.12, 0);
-      put(body, index, fig.x, bodyY + bob, fig.z, fig.yaw, elder ? 0.15 : 0, 0.5 * s, (elder ? 0.75 : 0.9) * s, 0.5 * s);
-      put(head, index, fig.x, (elder ? 1.42 : 1.58) + bob, fig.z, fig.yaw, 0, 0.28 * s, 0.28 * s, 0.28 * s);
-      put(legL, index, side.x, 0.28 + bob, side.z, fig.yaw, swing, 0.12 * s, 0.55 * s, 0.12 * s);
-      put(legR, index, other.x, 0.28 + bob, other.z, fig.yaw, -swing, 0.12 * s, 0.55 * s, 0.12 * s);
-      const caneSide = toWorld(fig.yaw, fig.x, fig.z, 0.28, 0);
-      put(cane, index, caneSide.x, 0.45, caneSide.z, fig.yaw, 0.25, elder && !hidden ? 0.06 : 0, elder && !hidden ? 0.9 : 0, elder && !hidden ? 0.06 : 0);
-    });
-    for (const mesh of [body, head, legL, legR, cane]) mesh.instanceMatrix.needsUpdate = true;
-  }
+  const painter = createPeoplePainter(scene, trackGeometry, trackMaterial);
+  const look = new THREE.Vector3();
+  let moveX = 0;
+  let moveZ = 0;
+  let seenX = null;
+  let seenZ = null;
 
   function elderFig() {
     return figs.find((fig) => fig.role === "elder");
   }
 
-  paint();
+  painter.paint(figs);
 
   return {
     blocks,
@@ -180,8 +131,9 @@ export function createStreetPeople(scene, trackGeometry, trackMaterial) {
         if (fig.role === "crowd" && fig.state === "run") {
           fig.x += fig.ux * fig.speed * dt;
           fig.z += fig.uz * fig.speed * dt;
-          fig.run += fig.speed * dt;
-          if (fig.run >= 25) fig.state = "hidden";
+          fig.run += dt;
+          const ahead = (fig.x - camera.position.x) * fig.fx + (fig.z - camera.position.z) * fig.fz;
+          if (ahead <= -12 || fig.run >= 6) fig.state = "hidden";
         }
         if (fig.state === "walk" || fig.state === "run" || fig.mode === "follow" || fig.mode === "leave") {
           fig.phase += dt * (fig.state === "run" ? 14 : 8);
@@ -206,33 +158,58 @@ export function createStreetPeople(scene, trackGeometry, trackMaterial) {
               break;
             }
           }
-        } else if (mode === "leave") stepToward(elder, PARK.x, PARK.z, 1, dt, canWalk);
+        } else if (mode === "leave") stepToward(elder, PARK.x, PARK.z, 0.8, dt, canWalk);
       }
-      paint();
+      if (seenX !== null) {
+        const dx = camera.position.x - seenX;
+        const dz = camera.position.z - seenZ;
+        if (Math.hypot(dx, dz) > 0.02) { moveX = dx; moveZ = dz; }
+      }
+      seenX = camera.position.x;
+      seenZ = camera.position.z;
+      painter.paint(figs);
     },
     startCrowd(camera) {
-      let best = null;
-      for (const seg of SEGMENTS) {
-        let along = (camera.position.x - seg.ax) * seg.ux + (camera.position.z - seg.az) * seg.uz;
-        along = Math.max(0, Math.min(seg.len, along));
-        const cx = seg.ax + seg.ux * along;
-        const cz = seg.az + seg.uz * along;
-        if (Math.hypot(camera.position.x - cx, camera.position.z - cz) <= 12 && (!best || seg.len > best.seg.len)) best = { seg, along };
+      camera.getWorldDirection(look);
+      let len = Math.hypot(look.x, look.z);
+      let fx = look.x;
+      let fz = look.z;
+      if (len < 0.2) {
+        len = Math.hypot(moveX, moveZ);
+        fx = moveX;
+        fz = moveZ;
       }
-      if (!best) return false;
-      const seg = best.seg;
-      const cx = seg.ax + seg.ux * best.along;
-      const cz = seg.az + seg.uz * best.along;
-      const playerLat = (camera.position.x - cx) * seg.rx + (camera.position.z - cz) * seg.rz;
-      let sign = playerLat >= 0 ? -1 : 1;
-      const edge = Math.max(1, seg.half - 0.5);
-      if (Math.abs(playerLat + sign * 2.5) > edge) sign *= -1;
+      if (len < 0.02) return false;
+      fx /= len;
+      fz /= len;
+      const rx = -fz;
+      const rz = fx;
+      const px = camera.position.x;
+      const pz = camera.position.z;
+      let choice = null;
+      for (const dist of [16, 14, 12, 10, 8]) {
+        for (const sign of [1, -1]) {
+          if (!crowdLineClear(px, pz, fx, fz, rx, rz, sign, dist)) continue;
+          choice = { dist, sign };
+          break;
+        }
+        if (choice) break;
+      }
+      if (!choice) {
+        choice = { dist: 8, sign: 1 };
+        console.info("Kalabalık yedek 8 m");
+      }
+      const yaw = yawFromDir(-fx, -fz);
       let i = 0;
       for (const fig of figs) {
         if (fig.role !== "crowd") continue;
-        const lateral = Math.max(-edge, Math.min(edge, playerLat + sign * (2.5 + i * 0.35)));
-        const point = toWorld(seg.yaw, seg.ax + seg.ux * Math.max(1, best.along - 12 - i * 0.6), seg.az + seg.uz * Math.max(1, best.along - 12 - i * 0.6), 0, lateral);
-        Object.assign(fig, { x: point.x, z: point.z, yaw: seg.yaw, ux: seg.ux, uz: seg.uz, run: 0, state: "run" });
+        const ahead = choice.dist - i * 0.6;
+        const lateral = choice.sign * (2.5 + i * 0.35);
+        Object.assign(fig, {
+          x: px + fx * ahead + rx * lateral,
+          z: pz + fz * ahead + rz * lateral,
+          yaw, ux: -fx, uz: -fz, fx, fz, run: 0, state: "run"
+        });
         i += 1;
       }
       return true;
