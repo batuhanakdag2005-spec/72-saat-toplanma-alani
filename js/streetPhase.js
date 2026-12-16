@@ -51,6 +51,7 @@ export function beginStreet(env) {
     setHint: env.setHint,
     streetHint: STREET_HINT,
     isPlayActive: env.isPlayActive,
+    getBattery: env.getBattery,
     isPanelOpen: () => streetEvent.isOpen() || env.isAnyPanelOpen(),
     openDecision: (data, onAnswered) => streetEvent.openDecision(data, onAnswered),
     openFeedback: (data, onClose) => streetEvent.openFeedback(data, onClose),

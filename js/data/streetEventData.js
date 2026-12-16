@@ -26,3 +26,30 @@ export const NEIGHBOUR_DECISION = Object.freeze({
 });
 
 export const PARK_MESSAGE = "Toplanma alanı önünde.";
+
+export const CROWD_MESSAGE = "Bir grup insan panikle koşarak yanından geçti.";
+
+export const PHONE_LEAD = "Ailene haber vermek istiyorsun.";
+
+export const PHONE_DECISION = Object.freeze({
+  situation: "Toplanma alanına doğru yürürken telefonunun şarjı %15. Ailene güvende olduğunu ve toplanma alanına geçtiğini haber vermek istiyorsun.",
+  options: [
+    { id: "A", text: "Aileni operatör üzerinden sesli arayarak durumu anlatmak." },
+    { id: "B", text: "Sesli arama yapmadan SMS veya internet tabanlı mesajlaşma uygulamalarını kullanmak.", correct: true },
+    { id: "C", text: "Herkese tek tek uzun telefon görüşmeleri yaparak bilgi toplamak." }
+  ],
+  explanation: "İletişim sistemlerinin kilitlenmemesi amacıyla operatörünüz üzerinden arama yapmayın. SMS ve internet tabanlı uygulamaları tercih edin."
+});
+
+export const ELDER_PROMPT = "Yaşlı bir komşun yardım istiyor. E: konuş";
+export const ELDER_FOLLOW = "Komşun seni takip ediyor.";
+export const ELDER_ARRIVE = "Komşunla birlikte toplanma alanına ulaştın.";
+
+export const ELDER_DECISION = Object.freeze({
+  situation: "Bastonlu yaşlı bir komşun yavaş yürüyor ve toplanma alanına gitmek için yardım istiyor.",
+  options: [
+    { id: "A", text: "Ona eşlik edip birlikte toplanma alanına yürümek.", correct: true },
+    { id: "B", text: "Yardım etmeden kendi yoluna devam etmek." }
+  ],
+  explanation: "Önce yakın çevrenizde acil yardıma gerek duyanlara yardım edin. Sonra mahalle toplanma noktanıza gidin. Yardım çalışmalarına katılın. Özel ilgiye ihtiyacı olan afetzedelere -yaşlılar, bebekler, hamileler, engelliler- yardımcı olun."
+});

@@ -9,11 +9,11 @@ Bu dosya "oyun ne anlatıyor, oyuncu ne yapıyor" sorusunun tek kaynağıdır. T
 
 ## 1. Hikâye ve amaç
 
-İstanbul'da büyük bir deprem oldu, elektrikler kesik. Oyuncu, **Çekmeköy Taşdelen**'de yaşayan bir karakteri **birinci şahıs** bakışla (karakter modeli yok, oyuncu karakterin gözünden bakar) oynar. Karakter evdedir. Ailesi ise mahalledeki **toplanma alanındadır**. Telefon **%15** şarjlıdır, iletişim imkânları sınırlıdır.
+İstanbul'da büyük bir deprem oldu, elektrikler kesik. Oyuncu, **Çekmeköy Taşdelen**'de yaşayan bir karakteri **birinci şahıs** bakışla (oyuncunun karakter modeli yok, oyuncu karakterin gözünden bakar) oynar. Karakter evdedir. Ailesi ise mahalledeki **toplanma alanındadır**. Telefon **%15** şarjlıdır, iletişim imkânları sınırlıdır.
 
 **Amaç:** Evden gerekli eşyaları toplamak, evden çıkmak, mahalledeki rotayı takip etmek ve ailenin bulunduğu toplanma alanına ulaşmak.
 
-Oyunun asıl amacı sadece hayatta kalmak değil; oyuncuya **afete hazırlıklı olmanın ve doğru karar vermenin** önemini yaşatmaktır. Ton: sakin, saygılı, öğretici. Şok görüntü, yıkılmış bina, yaralı/ölü figür yok; sokakta orta düzey hasar gösterilir (küçük parça kümeleri, düşmüş parçalar, çatlaklar).
+Oyunun asıl amacı sadece hayatta kalmak değil; oyuncuya **afete hazırlıklı olmanın ve doğru karar vermenin** önemini yaşatmaktır. Ton: sakin, saygılı, öğretici. Şok görüntü, yıkılmış bina, yaralı/ölü figür yok; sokakta yüzsüz, basit şekilli (kutu/silindir), sağlıklı insan figürleri yürür ve toplanır; sokakta orta düzey hasar gösterilir (küçük parça kümeleri, düşmüş parçalar, çatlaklar).
 
 Ödevde şöyle anlatılabilir: *"Deprem sonrası hazırlık ve tahliye karar simülasyonu (serious game)."* Fizik simülasyonu **değildir**: bina yıkılması, deprem hesabı yok.
 
@@ -39,7 +39,7 @@ Ekranlar arasında kısa HTML geçiş kartı olur ("Evden çıkıyorsun…"). Sa
 |-----|----|
 | **W A S D** veya **ok tuşları** | Yürü (← → yana adım) |
 | **Fare** (PointerLock) | Etrafa bak. Sayfaya tıklayınca fare kilitlenir |
-| **E** | Bakılan şeyle etkileşim (eşya al, kapıdan çık) |
+| **E** | Bakılan şeyle etkileşim (eşya al, kapıdan çık; sokakta: yardım isteyen komşu) |
 | **B** | Çantayı aç/kapat |
 | **T** | Telefonu aç/kapat |
 | **Esc** | Duraklat. Fare serbest kalır, odaklanabilir **"Devam et"** düğmesi çıkar |
@@ -184,7 +184,7 @@ Fotoğraflar repoya **doku olarak kullanılmaya karar verilene kadar** eklenmez.
 
 **Var:** tek oynanabilir birinci şahıs bakış, 2 odalı hayali ev (14 eşya), basit envanter (çanta), telefon ve şarj sistemi, küçük sadeleştirilmiş 3D mahalle, 1–2 engel + alternatif rota/karar noktası, toplanma alanı, başlangıç/görev/kavuşma/sonuç ekranları, masaüstü tarayıcı.
 
-**Yok (bilerek):** NPC yapay zekâsı, savaş sistemi, kapsamlı hayatta kalma mekanikleri, büyük/açık dünya, çok oyunculu, mobil kontroller, gerçek toplanma alanı haritası (v1'den çıkarıldı), oyun kaydetme, karakter modeli/animasyonu, ses ve müzik (isteğe bağlı bonus, kesilebilir), fizik gerçekçiliği, oyun içi AI/chatbot, Google görselleri.
+**Yok (bilerek):** NPC yapay zekâsı, savaş sistemi, kapsamlı hayatta kalma mekanikleri, büyük/açık dünya, çok oyunculu, mobil kontroller, gerçek toplanma alanı haritası (v1'den çıkarıldı), oyun kaydetme, hazır veya iskeletli karakter modeli/animasyonu (yüzsüz basit figürler hariç), ses ve müzik (isteğe bağlı bonus, kesilebilir), fizik gerçekçiliği, oyun içi AI/chatbot, Google görselleri.
 
 **Kesme listesi (geride kalırsan bu sırayla):**
 

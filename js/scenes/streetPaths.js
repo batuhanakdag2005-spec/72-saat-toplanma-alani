@@ -132,13 +132,13 @@ export const PITCH = Object.freeze({
 });
 
 const kinderSeg = SEGMENTS[7];
-const kinderAt = 9.7 * LAYOUT_SCALE;
+const kinderAt = 25;
 export const KINDER = Object.freeze({
-  x: kinderSeg.ax + kinderSeg.ux * kinderAt + kinderSeg.rx * 14,
-  z: kinderSeg.az + kinderSeg.uz * kinderAt + kinderSeg.rz * 14,
+  x: kinderSeg.ax + kinderSeg.ux * kinderAt + kinderSeg.rx * 10.5,
+  z: kinderSeg.az + kinderSeg.uz * kinderAt + kinderSeg.rz * 10.5,
   yaw: kinderSeg.yaw,
   hx: 8,
-  hz: 6
+  hz: 4.5
 });
 
 const glassAt = 48 * LAYOUT_SCALE;

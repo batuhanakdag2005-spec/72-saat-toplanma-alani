@@ -64,11 +64,11 @@ function addKinder(spawn) {
   spawn.add("box", 0xffe14a, yellow.x, 5.5, yellow.z, KINDER.yaw, 4.2, 1.1, 0.28);
   const frame = toWorld(KINDER.yaw, KINDER.x, KINDER.z, 0, -4.1);
   spawn.add("box", 0xe23b3b, frame.x, 3.2, frame.z, KINDER.yaw, 7.4, 2.4, 0.16);
-  const wall = toWorld(KINDER.yaw, KINDER.x, KINDER.z, 0, -5.4);
+  const wall = toWorld(KINDER.yaw, KINDER.x, KINDER.z, 0, -4.05);
   spawn.add("box", 0xc8c2b4, wall.x, 0.7, wall.z, KINDER.yaw, 12, 1.3, 0.4);
   spawn.add("box", 0x2f6a32, wall.x, 1.55, wall.z, KINDER.yaw, 11, 0.7, 0.7);
   for (const side of [-1, 1]) {
-    const post = toWorld(KINDER.yaw, KINDER.x, KINDER.z, side * 1.4, -5.4);
+    const post = toWorld(KINDER.yaw, KINDER.x, KINDER.z, side * 1.4, -4.05);
     spawn.add("box", 0x8a4034, post.x, 1.3, post.z, KINDER.yaw, 0.4, 2.6, 0.4);
   }
   spawn.add("box", 0x2a2a2a, KINDER.x, 1.2, wall.z, KINDER.yaw, 1.6, 1.5, 0.08);
@@ -78,9 +78,9 @@ function addKinder(spawn) {
     const arm = toWorld(KINDER.yaw + i * 1.57, pin.x, pin.z, 1.6, 0);
     spawn.add("box", i % 2 ? 0xc43b3b : 0x3d6ea8, arm.x, 6.6, arm.z, KINDER.yaw + i, 3, 0.12, 0.36);
   }
-  const slide = toWorld(KINDER.yaw, KINDER.x, KINDER.z, 7, 1);
+  const slide = toWorld(KINDER.yaw, KINDER.x, KINDER.z, 6, 1);
   spawn.add("box", 0xffe14a, slide.x, 1.1, slide.z, KINDER.yaw, 2.2, 0.2, 1, 0.6);
-  const swing = toWorld(KINDER.yaw, KINDER.x, KINDER.z, 7, -2);
+  const swing = toWorld(KINDER.yaw, KINDER.x, KINDER.z, 6, -2);
   spawn.add("box", 0xf4f4f4, swing.x, 2.2, swing.z, KINDER.yaw, 2.4, 0.1, 0.1);
 }
 

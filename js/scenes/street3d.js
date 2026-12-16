@@ -1,10 +1,12 @@
 import * as THREE from "three";
-import { START_LOOK_AT, START_POSITION, isInsideAssemblyZone, isWalkable } from "./streetLayout.js";
+import { START_LOOK_AT, START_POSITION, inRect, isInsideAssemblyZone, isWalkable } from "./streetLayout.js";
 import { addStreetLights } from "./streetLighting.js";
 import { addRoads } from "./streetRoads.js";
 import { addBuildings } from "./streetBuildings.js";
 import { addProps } from "./streetProps.js";
 import { addQuake, createBlink } from "./streetQuake.js";
+import { addDamage } from "./streetDamage.js";
+import { createStreetPeople } from "./streetPeople.js";
 import { createStreetEvents } from "./streetEvents.js";
 
 function createSpawner(scene, trackGeometry, trackMaterial) {
@@ -96,10 +98,12 @@ export function createStreetScene(context) {
   addBuildings(spawn);
   addProps(spawn);
   addQuake(spawn);
+  addDamage(spawn);
   spawn.build();
 
   let fired = false;
-  const events = createStreetEvents(camera, context);
+  const people = createStreetPeople(scene, (geo) => geometries.add(geo), (mat) => materials.add(mat));
+  const events = createStreetEvents(camera, context, people);
   let prevShake = { x: 0, z: 0 };
 
   function update(dt) {
@@ -108,6 +112,7 @@ export function createStreetScene(context) {
     prevShake = { x: 0, z: 0 };
     spawn.update(dt);
     events.update(dt);
+    people.update(dt, camera, events.peopleState());
     const offset = events.shakeOffset();
     camera.position.x += offset.x;
     camera.position.z += offset.z;
@@ -137,7 +142,11 @@ export function createStreetScene(context) {
 
   function walkable(x, z) {
     if (events.blocksWalking()) return false;
-    return isWalkable(x, z);
+    if (!isWalkable(x, z)) return false;
+    for (const block of people.blocks) {
+      if (inRect(x, z, block.x, block.z, block.yaw, block.hx, block.hz)) return false;
+    }
+    return true;
   }
 
   return {

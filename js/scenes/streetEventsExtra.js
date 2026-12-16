@@ -1,0 +1,184 @@
+import {
+  CROWD_MESSAGE,
+  PHONE_LEAD,
+  PHONE_DECISION,
+  ELDER_PROMPT,
+  ELDER_FOLLOW,
+  ELDER_ARRIVE,
+  ELDER_DECISION
+} from "../data/streetEventData.js";
+import {
+  SEGMENTS,
+  YARD,
+  JUNCTIONS,
+  HAZARD,
+  OBSTACLE_A,
+  OBSTACLE_B,
+  isWalkable,
+  isInsideAssemblyZone,
+  inRect,
+  toWorld
+} from "./streetLayout.js";
+
+function findElder() {
+  const seg = SEGMENTS[16];
+  const dist = Math.min(28, seg.len - 1);
+  for (let lateral = 5.5; lateral >= 1.2; lateral -= 0.5) {
+    if (seg.half + 0.3 - lateral < 3) continue;
+    const point = toWorld(seg.yaw, seg.ax + seg.ux * dist, seg.az + seg.uz * dist, 0, lateral);
+    if (isWalkable(point.x, point.z)) return { x: point.x, z: point.z, yaw: seg.yaw };
+  }
+  const fallback = toWorld(seg.yaw, seg.ax + seg.ux * dist, seg.az + seg.uz * dist, 0, 3);
+  return { x: fallback.x, z: fallback.z, yaw: seg.yaw };
+}
+
+function farFrom(points, x, z, min) {
+  return points.every((point) => Math.hypot(x - point.x, z - point.z) > min);
+}
+
+function forwardOf(spot, x, z) {
+  const dx = x - spot.x;
+  const dz = z - spot.z;
+  const c = Math.cos(spot.yaw);
+  const s = Math.sin(spot.yaw);
+  return dx * c - dz * s;
+}
+
+export function createStreetExtras(camera, context, people) {
+  const results = { crowd: null, phone: null, escort: null, escortArrived: false };
+  const elder = findElder();
+  people.setElder(elder.x, elder.z, elder.yaw);
+  let mode = "wait";
+  let lastMark = 0;
+  let sawShock = false;
+  let sawDebris = false;
+  let listening = false;
+  let prompted = false;
+  let phoneOpen = false;
+
+  function onKeyE(event) {
+    if (event.code !== "KeyE" || event.repeat || phoneOpen) return;
+    if (context.isPanelOpen()) return;
+    talk();
+  }
+
+  function syncKey(active) {
+    if (active && !listening) {
+      window.addEventListener("keydown", onKeyE);
+      listening = true;
+    } else if (!active && listening) {
+      window.removeEventListener("keydown", onKeyE);
+      listening = false;
+    }
+  }
+
+  function talk() {
+    syncKey(false);
+    prompted = false;
+    context.showMessage("");
+    context.openDecision(ELDER_DECISION, (id, correct) => {
+      const helped = id === "A";
+      results.escort = helped ? "helped" : "declined";
+      mode = helped ? "follow" : "leave";
+      if (helped) context.showMessage(ELDER_FOLLOW);
+      context.openFeedback({ correct, explanation: ELDER_DECISION.explanation }, () => {
+        context.setHint(context.streetHint);
+      });
+    });
+  }
+
+  function gates(info, points) {
+    if (info.panel || info.inYard || info.shock || info.neighbour || info.debris) return false;
+    if (info.travel - lastMark < 15) return false;
+    return farFrom(points, info.x, info.z, 15);
+  }
+
+  return {
+    update(dt, info) {
+      if (info.shock) sawShock = true;
+      else if (sawShock) {
+        lastMark = info.travel;
+        sawShock = false;
+      }
+      if (info.debris) sawDebris = true;
+      else if (sawDebris) {
+        lastMark = info.travel;
+        sawDebris = false;
+      }
+      const x = info.x;
+      const z = info.z;
+      if (!results.crowd && !people.crowdBusy() && info.travel >= 150 && !info.inJunction && gates(info, [OBSTACLE_A, OBSTACLE_B, HAZARD])) {
+        if (people.startCrowd(camera)) {
+          results.crowd = "seen";
+          lastMark = info.travel;
+          context.showMessage(CROWD_MESSAGE);
+        }
+      }
+      // Telefon adımında SMS/arama düğmeleriyle birleştirilecek; Karar 2 iki kez gösterilmemeli.
+      if (!results.phone && results.crowd && !people.crowdBusy() && !phoneOpen && info.travel >= 200 && gates(info, [OBSTACLE_A, OBSTACLE_B])) {
+        phoneOpen = true;
+        context.showMessage(PHONE_LEAD);
+        const battery = typeof context.getBattery === "function" ? context.getBattery() : 15;
+        const data = {
+          situation: PHONE_DECISION.situation.replace("%15", "%" + battery),
+          options: PHONE_DECISION.options,
+          explanation: PHONE_DECISION.explanation
+        };
+        context.openDecision(data, (id, correct) => {
+          results.phone = id;
+          context.openFeedback({ correct, explanation: data.explanation }, () => {
+            phoneOpen = false;
+            lastMark = info.travel;
+          });
+        });
+      }
+      const dist = Math.hypot(x - elder.x, z - elder.z);
+      const ready = results.crowd && results.phone && !phoneOpen && !info.panel && !info.shock && !info.neighbour && info.travel >= 180;
+      if (!results.escort && ready && forwardOf(elder, x, z) > 15) {
+        results.escort = "passed";
+        mode = "leave";
+        syncKey(false);
+        if (prompted) {
+          prompted = false;
+          context.showMessage("");
+          context.setHint(context.streetHint);
+        }
+      }
+      const inRange = ready && !results.escort && dist < 4;
+      syncKey(inRange);
+      if (inRange && !prompted) {
+        prompted = true;
+        context.showMessage(ELDER_PROMPT, { persistent: true });
+        context.setHint(context.streetHint + " · E: konuş");
+      } else if (!inRange && prompted && dist > 8) {
+        prompted = false;
+        context.showMessage("");
+        context.setHint(context.streetHint);
+      }
+      if (!results.escortArrived && mode === "follow" && info.play && isInsideAssemblyZone(x, z)) {
+        const at = people.elderPos();
+        if (Math.hypot(x - at.x, z - at.z) < 20) {
+          results.escortArrived = true;
+          context.showMessage(ELDER_ARRIVE);
+        }
+      }
+    },
+    peopleState() {
+      return { mode, isWalkable };
+    },
+    getResults() {
+      return results;
+    },
+    dispose() {
+      syncKey(false);
+    }
+  };
+}
+
+export function inYard(x, z) {
+  return inRect(x, z, YARD.x, YARD.z, YARD.yaw, YARD.hx, YARD.hz);
+}
+
+export function inJunction(x, z) {
+  return JUNCTIONS.some((joint) => Math.hypot(x - joint.x, z - joint.z) < joint.r);
+}

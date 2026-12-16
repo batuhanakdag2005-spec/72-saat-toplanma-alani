@@ -6,7 +6,7 @@ References: Rules https://antigravity.google/docs/rules/ · CLI modes https://an
 
 ## Project summary
 
-**72 Saat: Toplanma Alanı** is a short earthquake-preparedness game set in Taşdelen (Çekmeköy, Istanbul). It is a **first-person 3D browser game** (no character model) built with Three.js. A big quake happened, power is out, the player is at home, the family waits at the neighborhood assembly area, and the phone is at 15%. The player collects items, leaves the house, follows a route and reaches the family.
+**72 Saat: Toplanma Alanı** is a short earthquake-preparedness game set in Taşdelen (Çekmeköy, Istanbul). It is a **first-person 3D browser game** (no player character model) built with Three.js. Faceless primitive figures may appear in the street. A big quake happened, power is out, the player is at home, the family waits at the neighborhood assembly area, and the phone is at 15%. The player collects items, leaves the house, follows a route and reaches the family.
 
 Flow (build one step at a time; details in `KURGU.md`):
 
@@ -16,7 +16,7 @@ Flow (build one step at a time; details in `KURGU.md`):
 4. **Family reunion** scene, then a **score-based result screen**.
 5. Phone (T key): flashlight, simple in-game minimap, SMS, call. Battery economy is in `KURGU.md` §4 (confirmed by the student on 7 Dec 2026).
 
-Not in v1: real assembly-area map (Leaflet/OSM), NPC AI, combat, open world, multiplayer, mobile controls, character model. Sound is optional/out.
+Not in v1: real assembly-area map (Leaflet/OSM), NPC AI, combat, open world, multiplayer, mobile controls, imported or rigged character models (faceless primitive street figures are allowed). Sound is optional/out.
 
 Student project for a Web Design & Programming course. The author is a beginner (Java / OOP / Git basics; first real web project). Prefer the simplest solution that works. Explain changes in simple language.
 
@@ -29,7 +29,7 @@ Student project for a Web Design & Programming course. The author is a beginner 
 - No scraping or copying private e-Devlet data. Link to the official lookup page only.
 - No build step, bundler, framework, or npm. No backend, database, or API keys.
 - No real address of the student's home anywhere. The house is imaginary.
-- No gore, rubble piles, injured/dead figures, faces, or license plates. Street damage, if shown, is moderate and calm: small debris, fallen pieces, cracks. No collapsed buildings.
+- No gore, blood, fire, smoke, injured, lying or dead figures, faces, or license plates. Faceless primitive figures (box/cylinder bodies, box or cylinder heads, flat colours, no facial features) are allowed in the street; all are healthy and standing, walking or running. Street damage is moderate and calm: debris at building bases and road edges, fallen pieces, cracks; the walking line stays at least 2.5 m clear. No collapsed buildings.
 
 ## Official sources and game text
 
@@ -81,7 +81,7 @@ Keep this layout; do not invent deeper trees without asking.
     streetPhase.js       # mahalle başlangıcı ve varış
     core/  battery.js  hud.js  engine.js  controls.js
     data/  houseData.js  decisionData.js  streetEventData.js
-    scenes/  house3d.js  houseLighting.js  houseLayout.js  houseFurniture.js  houseItems.js  itemModels.js  houseExit.js  street3d.js  streetPaths.js  streetLayout.js  streetRoads.js  streetBuildings.js  streetProps.js  streetQuake.js  streetLighting.js  streetEvents.js
+    scenes/  house3d.js  houseLighting.js  houseLayout.js  houseFurniture.js  houseItems.js  itemModels.js  houseExit.js  street3d.js  streetPaths.js  streetLayout.js  streetRoads.js  streetBuildings.js  streetProps.js  streetQuake.js  streetLighting.js  streetEvents.js  streetPeople.js  streetEventsExtra.js  streetDamage.js
     ui/  bag.js  phone.js  exitDialog.js  streetEvent.js  result.js
   assets/textures/       # later, student's own photos only
   content/               # AFAD-sourced facts

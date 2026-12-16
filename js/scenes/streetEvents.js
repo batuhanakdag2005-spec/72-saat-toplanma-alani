@@ -1,4 +1,5 @@
 import { AFTERSHOCK, DEBRIS, NEIGHBOUR_DECISION, PARK_MESSAGE } from "../data/streetEventData.js";
+import { createStreetExtras, inJunction, inYard } from "./streetEventsExtra.js";
 import {
   OBSTACLE_A,
   OBSTACLE_B,
@@ -19,9 +20,11 @@ function localZ(item, x, z) {
   return dx * s + dz * c;
 }
 
-export function createStreetEvents(camera, context) {
+export function createStreetEvents(camera, context, people) {
   const results = { aftershock: null, obstacle: null, neighbour: null };
+  const extras = createStreetExtras(camera, context, people);
   let walked = 0;
+  let travel = 0;
   let lastX = camera.position.x;
   let lastZ = camera.position.z;
   let phase = "idle";
@@ -43,9 +46,12 @@ export function createStreetEvents(camera, context) {
     if (phase !== "shake") return;
     crouch = event.type === "keydown";
   }
+  function onBlur() {
+    crouch = false;
+  }
   window.addEventListener("keydown", onKey);
   window.addEventListener("keyup", onKey);
-  window.addEventListener("blur", () => { crouch = false; });
+  window.addEventListener("blur", onBlur);
 
   function inJunctionOrYard() {
     const x = camera.position.x;
@@ -144,10 +150,24 @@ export function createStreetEvents(camera, context) {
       const dz = camera.position.z - lastZ;
       lastX = camera.position.x;
       lastZ = camera.position.z;
-      if (phase === "idle" && context.isPlayActive()) walked += Math.hypot(dx, dz);
+      const step = Math.hypot(dx, dz);
+      if (context.isPlayActive() && !context.isPanelOpen()) travel += step;
+      if (phase === "idle" && context.isPlayActive()) walked += step;
       updateDebris();
       updateNeighbour(dt);
       updatePark();
+      extras.update(dt, {
+        x: camera.position.x,
+        z: camera.position.z,
+        travel,
+        debris: debrisBusy,
+        shock: phase === "shake",
+        neighbour: neighbourBusy(),
+        panel: context.isPanelOpen(),
+        inYard: inYard(camera.position.x, camera.position.z),
+        inJunction: inJunction(camera.position.x, camera.position.z),
+        play: context.isPlayActive()
+      });
       if (phase === "idle" && walked >= AFTERSHOCK.distance && !inJunctionOrYard() && !neighbourBusy() && !debrisBusy && !context.isPanelOpen()) {
         phase = "shake";
         timer = 0;
@@ -175,12 +195,17 @@ export function createStreetEvents(camera, context) {
     blocksWalking() {
       return phase === "shake";
     },
+    peopleState() {
+      return extras.peopleState();
+    },
     getResults() {
-      return results;
+      return { ...results, ...extras.getResults() };
     },
     dispose() {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("keyup", onKey);
+      window.removeEventListener("blur", onBlur);
+      extras.dispose();
     }
   };
 }

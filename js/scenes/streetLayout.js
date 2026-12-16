@@ -314,3 +314,20 @@ export function isWalkable(x, z) {
   return true;
 }
 
+function warnClosedRoads() {
+  for (let index = 0; index < SEGMENTS.length; index += 1) {
+    const seg = SEGMENTS[index];
+    for (let along = 0; along <= seg.len; along += 1) {
+      let open = false;
+      for (let step = 0; step <= 4; step += 1) {
+        const lateral = (step / 4 - 0.5) * 2 * (seg.half - MARGIN);
+        const point = toWorld(seg.yaw, seg.ax + seg.ux * along, seg.az + seg.uz * along, 0, lateral);
+        if (isWalkable(point.x, point.z)) open = true;
+      }
+      if (!open) console.warn("Yol kapalı:", index, along);
+    }
+  }
+}
+
+warnClosedRoads();
+
