@@ -43,7 +43,7 @@ function forwardOf(spot, x, z) {
   return dx * c - dz * s;
 }
 
-export function createStreetExtras(camera, context, people) {
+export function createStreetExtras(player, context, people) {
   const results = { crowd: null, phone: null, escort: null, escortArrived: false };
   const elder = findElder();
   people.setElder(elder.x, elder.z, elder.yaw);
@@ -109,7 +109,7 @@ export function createStreetExtras(camera, context, people) {
       const z = info.z;
       if (crowdAge >= 0 && crowdAge < 3) crowdAge += dt;
       if (!results.crowd && !people.crowdBusy() && info.aftershockDone && info.play && !info.panel && !info.inYard && !info.shock && !info.neighbour && !info.debris) {
-        if (people.startCrowd(camera)) {
+        if (people.startCrowd(player)) {
           results.crowd = "seen";
           lastMark = info.travel;
           crowdAge = 0;

@@ -1,4 +1,5 @@
 import { PointerLockControls } from "three/addons/controls/PointerLockControls.js";
+import { moveStreetBody } from "./followCamera.js";
 
 const EYE_HEIGHT = 1.6;
 const WALK_SPEED = 3.0;
@@ -11,6 +12,8 @@ export function createControls({
   resumeButton,
   pauseNote,
   isWalkable,
+  body,
+  getSpeed,
   isUiPanelOpen,
   onPause,
   onResume,
@@ -170,6 +173,13 @@ export function createControls({
     }
     if (pressedKeys.has("KeyA") || pressedKeys.has("ArrowLeft")) {
       right -= 1;
+    }
+
+    if (body) {
+      const shift = pressedKeys.has("ShiftLeft") || pressedKeys.has("ShiftRight");
+      const speed = typeof getSpeed === "function" ? getSpeed(forward, shift) : WALK_SPEED;
+      moveStreetBody(body, camera, dt, forward, right, speed, isWalkable);
+      return;
     }
 
     const oldX = camera.position.x;

@@ -20,13 +20,13 @@ function localZ(item, x, z) {
   return dx * s + dz * c;
 }
 
-export function createStreetEvents(camera, context, people) {
+export function createStreetEvents(player, context, people) {
   const results = { aftershock: null, obstacle: null, neighbour: null };
-  const extras = createStreetExtras(camera, context, people);
+  const extras = createStreetExtras(player, context, people);
   let walked = 0;
   let travel = 0;
-  let lastX = camera.position.x;
-  let lastZ = camera.position.z;
+  let lastX = player.x;
+  let lastZ = player.z;
   let phase = "idle";
   let timer = 0;
   let held = 0;
@@ -54,8 +54,8 @@ export function createStreetEvents(camera, context, people) {
   window.addEventListener("blur", onBlur);
 
   function inJunctionOrYard() {
-    const x = camera.position.x;
-    const z = camera.position.z;
+    const x = player.x;
+    const z = player.z;
     if (inRect(x, z, YARD.x, YARD.z, YARD.yaw, YARD.hx, YARD.hz)) return true;
     return JUNCTIONS.some((joint) => Math.hypot(x - joint.x, z - joint.z) < joint.r);
   }
@@ -79,8 +79,8 @@ export function createStreetEvents(camera, context, people) {
   }
 
   function updateDebris() {
-    const x = camera.position.x;
-    const z = camera.position.z;
+    const x = player.x;
+    const z = player.z;
     debrisBusy = false;
     if (results.obstacle) return;
     for (const entry of debris) {
@@ -105,7 +105,7 @@ export function createStreetEvents(camera, context, people) {
   }
 
   function updateNeighbour(dt) {
-    const dist = Math.hypot(camera.position.x - NEIGHBOUR.x, camera.position.z - NEIGHBOUR.z);
+    const dist = Math.hypot(player.x - NEIGHBOUR.x, player.z - NEIGHBOUR.z);
     if (neighbourPhase === "wait" && dist < 7 && !context.isPanelOpen()) {
       neighbourPhase = "tremor";
       neighbourTimer = 0;
@@ -133,11 +133,11 @@ export function createStreetEvents(camera, context, people) {
 
   function updatePark() {
     if (parkShown || context.isPanelOpen()) return;
-    const dx = camera.position.x - NEIGHBOUR.x;
-    const dz = camera.position.z - NEIGHBOUR.z;
+    const dx = player.x - NEIGHBOUR.x;
+    const dz = player.z - NEIGHBOUR.z;
     const past = dx * Math.cos(NEIGHBOUR.yaw) - dz * Math.sin(NEIGHBOUR.yaw) > 4;
     if (neighbourPhase !== "done" && !past) return;
-    const dist = Math.hypot(camera.position.x - PARK.x, camera.position.z - PARK.z);
+    const dist = Math.hypot(player.x - PARK.x, player.z - PARK.z);
     if (dist < 30 && !extras.blocksMessages()) {
       parkShown = true;
       context.showMessage(PARK_MESSAGE);
@@ -146,10 +146,10 @@ export function createStreetEvents(camera, context, people) {
 
   return {
     update(dt) {
-      const dx = camera.position.x - lastX;
-      const dz = camera.position.z - lastZ;
-      lastX = camera.position.x;
-      lastZ = camera.position.z;
+      const dx = player.x - lastX;
+      const dz = player.z - lastZ;
+      lastX = player.x;
+      lastZ = player.z;
       const step = Math.hypot(dx, dz);
       if (context.isPlayActive() && !context.isPanelOpen()) travel += step;
       if (phase === "idle" && context.isPlayActive()) walked += step;
@@ -157,15 +157,15 @@ export function createStreetEvents(camera, context, people) {
       updateNeighbour(dt);
       updatePark();
       extras.update(dt, {
-        x: camera.position.x,
-        z: camera.position.z,
+        x: player.x,
+        z: player.z,
         travel,
         debris: debrisBusy,
         shock: phase === "shake",
         neighbour: neighbourBusy(),
         panel: context.isPanelOpen(),
-        inYard: inYard(camera.position.x, camera.position.z),
-        inJunction: inJunction(camera.position.x, camera.position.z),
+        inYard: inYard(player.x, player.z),
+        inJunction: inJunction(player.x, player.z),
         play: context.isPlayActive(),
         aftershockDone: results.aftershock !== null
       });

@@ -119,11 +119,11 @@ export function createStreetPeople(scene, trackGeometry, trackMaterial) {
 
   return {
     blocks,
-    update(dt, camera, state) {
+    update(dt, player, state) {
       const mode = state && state.mode ? state.mode : "wait";
       const canWalk = state ? state.isWalkable : null;
       for (const fig of figs) {
-        if (fig.role === "walk" && fig.state === "wait" && Math.hypot(camera.position.x - fig.x, camera.position.z - fig.z) < 40) fig.state = "walk";
+        if (fig.role === "walk" && fig.state === "wait" && Math.hypot(player.x - fig.x, player.z - fig.z) < 40) fig.state = "walk";
         if (fig.role === "walk" && fig.state === "walk") {
           if (Math.hypot(fig.gx - fig.x, fig.gz - fig.z) < 0.4) fig.state = "stand";
           else stepToward(fig, fig.gx, fig.gz, fig.speed, dt, null);
@@ -132,7 +132,7 @@ export function createStreetPeople(scene, trackGeometry, trackMaterial) {
           fig.x += fig.ux * fig.speed * dt;
           fig.z += fig.uz * fig.speed * dt;
           fig.run += dt;
-          const ahead = (fig.x - camera.position.x) * fig.fx + (fig.z - camera.position.z) * fig.fz;
+          const ahead = (fig.x - player.x) * fig.fx + (fig.z - player.z) * fig.fz;
           if (ahead <= -12 || fig.run >= 6) fig.state = "hidden";
         }
         if (fig.state === "walk" || fig.state === "run" || fig.mode === "follow" || fig.mode === "leave") {
@@ -144,13 +144,13 @@ export function createStreetPeople(scene, trackGeometry, trackMaterial) {
         elder.mode = mode;
         if (mode === "follow") {
           const dir = new THREE.Vector3();
-          camera.getWorldDirection(dir);
-          const gap = Math.hypot(camera.position.x - elder.x, camera.position.z - elder.z);
-          const moved = stepToward(elder, camera.position.x - dir.x * 2.5, camera.position.z - dir.z * 2.5, gap > 10 ? 2.6 : 1.6, dt, canWalk);
+          player.getWorldDirection(dir);
+          const gap = Math.hypot(player.x - elder.x, player.z - elder.z);
+          const moved = stepToward(elder, player.x - dir.x * 2.5, player.z - dir.z * 2.5, gap > 10 ? 2.6 : 1.6, dt, canWalk);
           if (!moved && elder.stuck > 2 && canWalk) {
             for (const back of [2.5, 3.5, 4.5, 6]) {
-              const sx = camera.position.x - dir.x * back;
-              const sz = camera.position.z - dir.z * back;
+              const sx = player.x - dir.x * back;
+              const sz = player.z - dir.z * back;
               if (!canWalk(sx, sz)) continue;
               elder.x = sx;
               elder.z = sz;
@@ -161,16 +161,16 @@ export function createStreetPeople(scene, trackGeometry, trackMaterial) {
         } else if (mode === "leave") stepToward(elder, PARK.x, PARK.z, 0.8, dt, canWalk);
       }
       if (seenX !== null) {
-        const dx = camera.position.x - seenX;
-        const dz = camera.position.z - seenZ;
+        const dx = player.x - seenX;
+        const dz = player.z - seenZ;
         if (Math.hypot(dx, dz) > 0.02) { moveX = dx; moveZ = dz; }
       }
-      seenX = camera.position.x;
-      seenZ = camera.position.z;
+      seenX = player.x;
+      seenZ = player.z;
       painter.paint(figs);
     },
-    startCrowd(camera) {
-      camera.getWorldDirection(look);
+    startCrowd(player) {
+      player.getWorldDirection(look);
       let len = Math.hypot(look.x, look.z);
       let fx = look.x;
       let fz = look.z;
@@ -184,8 +184,8 @@ export function createStreetPeople(scene, trackGeometry, trackMaterial) {
       fz /= len;
       const rx = -fz;
       const rz = fx;
-      const px = camera.position.x;
-      const pz = camera.position.z;
+      const px = player.x;
+      const pz = player.z;
       let choice = null;
       for (const dist of [16, 14, 12, 10, 8]) {
         for (const sign of [1, -1]) {

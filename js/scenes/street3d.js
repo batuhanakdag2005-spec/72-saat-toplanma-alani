@@ -8,6 +8,8 @@ import { addQuake, createBlink } from "./streetQuake.js";
 import { addDamage } from "./streetDamage.js";
 import { createStreetPeople } from "./streetPeople.js";
 import { createStreetEvents } from "./streetEvents.js";
+import { createStreetPlayer } from "./streetPlayer.js";
+import { placeFollowCamera } from "../core/followCamera.js";
 
 function createSpawner(scene, trackGeometry, trackMaterial) {
   const box = new THREE.BoxGeometry(1, 1, 1);
@@ -102,30 +104,48 @@ export function createStreetScene(context) {
   spawn.build();
 
   let fired = false;
+  let viewMode = "third";
+  const avatar = createStreetPlayer(scene, START_POSITION.x, START_POSITION.z);
+  const look = new THREE.Euler(0, 0, 0, "YXZ");
+  look.setFromQuaternion(camera.quaternion, "YXZ");
+  avatar.player.yaw = look.y;
+  avatar.player.pitch = look.x;
   const people = createStreetPeople(scene, (geo) => geometries.add(geo), (mat) => materials.add(mat));
-  const events = createStreetEvents(camera, context, people);
-  let prevShake = { x: 0, z: 0 };
+  const events = createStreetEvents(avatar.player, context, people);
+  const camDist = { value: 3.53 };
+
+  function onKeyV(event) {
+    if (event.code !== "KeyV" || event.repeat) return;
+    if (typeof context.isPlayActive === "function" && !context.isPlayActive()) return;
+    viewMode = viewMode === "third" ? "first" : "third";
+    avatar.setVisible(viewMode === "third");
+  }
+  window.addEventListener("keydown", onKeyV);
 
   function update(dt) {
-    camera.position.x -= prevShake.x;
-    camera.position.z -= prevShake.z;
-    prevShake = { x: 0, z: 0 };
     spawn.update(dt);
+    const crouch = events.isCrouching();
+    avatar.tick(dt, crouch);
+    if (typeof context.setStamina === "function") context.setStamina(avatar.stamina(), avatar.player.sprinting);
     events.update(dt);
-    people.update(dt, camera, events.peopleState());
-    const offset = events.shakeOffset();
-    camera.position.x += offset.x;
-    camera.position.z += offset.z;
-    prevShake = offset;
-    if (events.isCrouching()) camera.position.y = 1.0;
+    people.update(dt, avatar.player, events.peopleState());
+    placeFollowCamera(
+      camera, avatar.player, dt, viewMode, crouch, events.shakeOffset(), isWalkable, camDist
+    );
     if (fired) return;
     if (typeof context.isPlayActive === "function" && !context.isPlayActive()) return;
-    if (!isInsideAssemblyZone(camera.position.x, camera.position.z)) return;
+    if (!isInsideAssemblyZone(avatar.player.x, avatar.player.z)) return;
     fired = true;
     if (typeof context.onAssemblyReached === "function") context.onAssemblyReached();
   }
 
+  avatar.tick(0, false);
+  placeFollowCamera(camera, avatar.player, 0, viewMode, false, { x: 0, z: 0 }, isWalkable, camDist);
+
   function dispose() {
+    window.removeEventListener("keydown", onKeyV);
+    if (typeof context.setStamina === "function") context.setStamina(null);
+    avatar.dispose();
     events.dispose();
     for (const light of lights) scene.remove(light);
     scene.traverse((obj) => {
@@ -155,6 +175,8 @@ export function createStreetScene(context) {
     update,
     dispose,
     isWalkable: walkable,
+    player: avatar.player,
+    moveSpeed: (forward, shift) => avatar.moveSpeed(forward, shift, events.isCrouching(), events.blocksWalking()),
     getEventResults: () => events.getResults()
   };
 }

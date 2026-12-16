@@ -1,8 +1,10 @@
 import { createControls } from "./core/controls.js";
+import { setStamina } from "./core/hud.js";
 import { createStreetScene } from "./scenes/street3d.js";
 import { createStreetEvent } from "./ui/streetEvent.js";
 
-const STREET_HINT = "WASD: yürü · Fare: bak · B: çanta · T: telefon · Esc: duraklat";
+const STREET_HINT = "WASD: yürü · Fare: bak · V: kamera · Shift: koş · B: çanta · T: telefon · Esc: duraklat";
+const CAMERA_HINT = "V: kamera değiştir · Shift: koş";
 const STREET_START_TEXT = "Mahalleye çıktın. Başlamak için ekrana tıkla";
 
 function handleArrival(env, streetScene) {
@@ -29,13 +31,15 @@ function handleArrival(env, streetScene) {
       env.streetHandoff.events = streetScene.getEventResults();
     }
     if (typeof env.disposeStreetEvent === "function") env.disposeStreetEvent();
+    setStamina(null);
     env.exitDialog.showAssemblyPlaceholder({ bagCount, battery });
   }, 0);
 }
 
 export function beginStreet(env) {
   env.exitDialog.hideTransition();
-  env.setHint(STREET_HINT);
+  env.setHint(CAMERA_HINT);
+  setStamina(1, false);
   env.showMessage(STREET_START_TEXT, { persistent: true });
   env.setPhase("street");
 
@@ -55,6 +59,7 @@ export function beginStreet(env) {
     isPanelOpen: () => streetEvent.isOpen() || env.isAnyPanelOpen(),
     openDecision: (data, onAnswered) => streetEvent.openDecision(data, onAnswered),
     openFeedback: (data, onClose) => streetEvent.openFeedback(data, onClose),
+    setStamina,
     onAssemblyReached: () => handleArrival(env, streetScene)
   });
 
@@ -65,8 +70,13 @@ export function beginStreet(env) {
     resumeButton: env.resumeButton,
     pauseNote: env.pauseNote,
     isWalkable: streetScene.isWalkable,
+    body: streetScene.player,
+    getSpeed: streetScene.moveSpeed,
     isUiPanelOpen: env.isAnyPanelOpen,
-    onFirstLock: env.handleFirstLock,
+    onFirstLock: () => {
+      env.setHint(STREET_HINT);
+      env.handleFirstLock();
+    },
     onPause: env.engine.stop,
     onResume: env.engine.start
   });

@@ -6,7 +6,7 @@ References: Rules https://antigravity.google/docs/rules/ · CLI modes https://an
 
 ## Project summary
 
-**72 Saat: Toplanma Alanı** is a short earthquake-preparedness game set in Taşdelen (Çekmeköy, Istanbul). It is a **first-person 3D browser game** (no player character model) built with Three.js. Simple stylised primitive figures may appear in the street. A big quake happened, power is out, the player is at home, the family waits at the neighborhood assembly area, and the phone is at 15%. The player collects items, leaves the house, follows a route and reaches the family.
+**72 Saat: Toplanma Alanı** is a short earthquake-preparedness game set in Taşdelen (Çekmeköy, Istanbul). It is a 3D browser game built with Three.js: first-person in the house; in the street a third-person camera follows a simple primitive player character (V switches to first-person). Simple stylised primitive figures may appear in the street. A big quake happened, power is out, the player is at home, the family waits at the neighborhood assembly area, and the phone is at 15%. The player collects items, leaves the house, follows a route and reaches the family.
 
 Flow (build one step at a time; details in `KURGU.md`):
 
@@ -16,7 +16,7 @@ Flow (build one step at a time; details in `KURGU.md`):
 4. **Family reunion** scene, then a **score-based result screen**.
 5. Phone (T key): flashlight, simple in-game minimap, SMS, call. Battery economy is in `KURGU.md` §4 (confirmed by the student on 7 Dec 2026).
 
-Not in v1: real assembly-area map (Leaflet/OSM), NPC AI, combat, open world, multiplayer, mobile controls, imported or rigged character models (simple stylised primitive street figures are allowed). Sound is optional/out.
+Not in v1: real assembly-area map (Leaflet/OSM), NPC AI, combat, open world, multiplayer, mobile controls, imported or rigged character models (simple stylised primitive street figures, and one simple primitive player character in the street, are allowed). Sound is optional/out.
 
 Student project for a Web Design & Programming course. The author is a beginner (Java / OOP / Git basics; first real web project). Prefer the simplest solution that works. Explain changes in simple language.
 
@@ -79,9 +79,9 @@ Keep this layout; do not invent deeper trees without asking.
   js/
     main.js              # entry module: screens, scene switching
     streetPhase.js       # mahalle başlangıcı ve varış
-    core/  battery.js  hud.js  engine.js  controls.js
+    core/  battery.js  hud.js  engine.js  controls.js  followCamera.js
     data/  houseData.js  decisionData.js  streetEventData.js
-    scenes/  house3d.js  houseLighting.js  houseLayout.js  houseFurniture.js  houseItems.js  itemModels.js  houseExit.js  street3d.js  streetPaths.js  streetLayout.js  streetRoads.js  streetBuildings.js  streetProps.js  streetQuake.js  streetLighting.js  streetEvents.js  streetPeople.js  streetPeopleDraw.js  streetEventsExtra.js  streetDamage.js
+    scenes/  house3d.js  houseLighting.js  houseLayout.js  houseFurniture.js  houseItems.js  itemModels.js  houseExit.js  street3d.js  streetPaths.js  streetLayout.js  streetRoads.js  streetBuildings.js  streetProps.js  streetQuake.js  streetLighting.js  streetEvents.js  streetPeople.js  streetPeopleDraw.js  streetEventsExtra.js  streetDamage.js  streetPlayer.js
     ui/  bag.js  phone.js  exitDialog.js  streetEvent.js  result.js
   assets/textures/       # later, student's own photos only
   content/               # AFAD-sourced facts
@@ -97,7 +97,7 @@ Keep this layout; do not invent deeper trees without asking.
 - Semantic HTML. Interactive UI is a real `<button>`. Overlays (feedback, bag, phone, pause, result) are HTML, not drawn in 3D. **No `innerHTML` with dynamic strings**; use `textContent` and DOM APIs. When a list re-renders, keep keyboard focus on a sensible element.
 - **Battery:** only `js/core/battery.js` holds the value. API: `getBattery()`, `spendBattery(amount)`, `onBatteryChange(callback)`, `resetBattery()`. Start 15, never below 0. `hud.js` renders from `onBatteryChange`, also as text "Şarj: %X". Costs live as named constants in one place.
 - **Confirmed economy (game design, confirmed 7 Dec 2026; see `KURGU.md` §4):** flashlight = 1% on first entry to each room; map open = 2%; SMS = 1% (first SMS adds score); voice call = 3% and never connects (network load); at 0% the phone is off (map and messages disabled) but the game stays finishable; picking items and walking are free; wrong choices never change the battery. Do not change these numbers on your own.
-- **Controls:** WASD and arrow keys move, mouse look via PointerLock, **E** interact, **B** bag, **T** phone, **C** crouch during the aftershock event (street), **Esc** pause (pointer released, focusable "Devam et" button). Show only the keys that work in the current step. Desktop only.
+- **Controls:** WASD and arrow keys move, mouse look via PointerLock, **E** interact, **B** bag, **T** phone, **C** crouch during the aftershock event (street), **V** switches third-person and first-person (street), **Shift** sprints (street), **Esc** pause (pointer released, focusable "Devam et" button). Show only the keys that work in the current step. Desktop only.
 - **Performance:** low-poly boxes, shared geometries/materials, no shadow maps, `renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5))`, ≤~200 meshes per scene, loop paused when the game is paused or the tab is hidden.
 - **Accessibility:** good contrast; meaning never by color alone (✓ Doğru / ✕ Yanlış with words); visible focus; every HTML panel operable with Tab/Enter; battery also as text; respect `prefers-reduced-motion`.
 - Comment only when the reason is not obvious. Do not reformat unrelated files. Change only what the current task needs. No new dependency, library, or font without asking.
