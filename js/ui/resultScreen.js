@@ -24,6 +24,12 @@ function tierText(total) {
   return "Eksikleri tamamlayıp tekrar dene";
 }
 
+function toneClass(total) {
+  if (total >= 80) return "is-high";
+  if (total >= 50) return "is-mid";
+  return "is-low";
+}
+
 function aftershockLine(value) {
   if (value === "crouched") return "Çömeldin (✓)";
   if (value === "standing") return "Ayakta kaldın (✕)";
@@ -36,18 +42,54 @@ function elderLine(events) {
   return "Karşılaşılmadı";
 }
 
+function shockTone(value) {
+  if (value === "crouched") return "is-good";
+  if (value === "standing") return "is-bad";
+  return "is-muted";
+}
+
+function elderTone(events) {
+  if (events.escortArrived) return "is-good";
+  if (events.escort === "declined" || events.escort === "passed") return "is-bad";
+  return "is-muted";
+}
+
+function progressBar(value, max, tone) {
+  const track = el("div", "", "result-bar-track");
+  const fill = el("div", "", tone ? "result-bar-fill " + tone : "result-bar-fill");
+  const percent = max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;
+  fill.style.width = percent + "%";
+  track.appendChild(fill);
+  return track;
+}
+
+function categoryRow(label, value, max) {
+  const row = el("div", "", "result-row");
+  const head = el("div", "", "result-row-head");
+  head.append(el("span", label, "result-row-label"), el("span", value + " / " + max, "result-row-points"));
+  row.append(head, progressBar(value, max, ""));
+  return row;
+}
+
+function statusPill(label, value, tone) {
+  const pill = el("div", "", "result-pill" + (tone ? " " + tone : ""));
+  pill.append(el("span", label, "result-pill-label"), el("span", value, "result-pill-value"));
+  return pill;
+}
+
+function itemCard(title, body) {
+  const card = el("article", "", "result-item-card");
+  card.append(el("h4", title), el("p", body));
+  return card;
+}
+
 export function createResultScreen(container) {
-  const overlay = el("div", "", "pause-overlay");
-  overlay.style.zIndex = "20";
+  const overlay = el("div", "", "pause-overlay result-overlay");
   overlay.hidden = true;
   overlay.setAttribute("role", "dialog");
   overlay.setAttribute("aria-modal", "true");
   overlay.setAttribute("aria-labelledby", "result-title");
-  const card = el("div", "", "pause-card");
-  card.style.maxWidth = "36rem";
-  card.style.maxHeight = "85vh";
-  card.style.overflowY = "auto";
-  card.style.textAlign = "left";
+  const card = el("div", "", "result-card");
   overlay.appendChild(card);
   container.appendChild(overlay);
 
@@ -56,74 +98,81 @@ export function createResultScreen(container) {
     const battery = typeof summary.battery === "number" ? summary.battery : 0;
     const events = summary.events || {};
     const points = scoreOf(items, battery, events, summary.smsSent);
+    const tone = toneClass(points.total);
+    card.className = "result-card";
     card.replaceChildren();
-    const title = el("h2", tierText(points.total), "pause-title");
+
+    const title = el("h2", tierText(points.total), "result-heading");
     title.id = "result-title";
-    title.style.textAlign = "center";
-    const total = el("p", "Puan: " + points.total + "/100");
-    total.style.fontWeight = "700";
-    const list = el("ul");
-    list.style.paddingLeft = "1.2rem";
+    const score = el("p", points.total + " / 100", "result-score-badge " + tone);
+    const hero = el("div", "", "result-hero");
+    hero.append(title, score, progressBar(points.total, 100, tone));
+
+    const rows = el("div", "", "result-rows");
     [
       ["Doğru eşyalar", points.correct, 40],
       ["Yol kararları", points.road, 30],
       ["Aileye SMS", points.sms, 20],
       ["Kalan şarj", points.charge, 10]
     ].forEach((row) => {
-      list.appendChild(el("li", row[0] + ": " + row[1] + "/" + row[2]));
+      rows.appendChild(categoryRow(row[0], row[1], row[2]));
     });
-    const shock = el("p", "Artçı sarsıntı: " + aftershockLine(events.aftershock));
-    const elder = el("p", "Yaşlı komşu: " + elderLine(events));
-    const review = el("h3", "Alınmayan doğru eşyalar");
-    card.append(title, total, list, shock, elder, review);
+
+    const grid = el("div", "", "result-grid");
+    grid.append(
+      statusPill("Artçı sarsıntı", aftershockLine(events.aftershock), shockTone(events.aftershock)),
+      statusPill("Yaşlı komşu", elderLine(events), elderTone(events))
+    );
+
+    const missingSection = el("section", "", "result-section");
+    missingSection.appendChild(el("h3", "Alınmayan doğru eşyalar"));
     const have = new Set(items.filter((item) => item.isCorrect).map((item) => item.id));
     const missing = HOUSE_ITEMS.filter((item) => item.isCorrect && !have.has(item.id));
     if (missing.length === 0) {
-      card.appendChild(el("p", "Tüm doğru eşyaları aldın."));
+      missingSection.appendChild(el("p", "Tüm doğru eşyaları aldın."));
     } else {
       missing.forEach((item) => {
-        card.appendChild(el("h3", item.name));
-        card.appendChild(el("p", item.feedback));
+        missingSection.appendChild(itemCard(item.name, item.feedback));
       });
     }
-    card.appendChild(el("h3", "Karar açıklamaları"));
-    card.appendChild(el("h3", "Karar 2"));
-    card.appendChild(el("p", PHONE_DECISION.explanation));
-    card.appendChild(el("h3", "Karar 3"));
-    card.appendChild(el("p", NEIGHBOUR_DECISION.explanation));
-    card.appendChild(el("h3", "Artçı sarsıntı"));
-    card.appendChild(el("p", AFTERSHOCK.explanation));
-    const link = el("a", "e-Devlet: Afet ve Acil Durum Toplanma Alanı Sorgulama");
+
+    const decisions = el("section", "", "result-section");
+    decisions.appendChild(el("h3", "Karar açıklamaları"));
+    decisions.append(
+      itemCard("Karar 2", PHONE_DECISION.explanation),
+      itemCard("Karar 3", NEIGHBOUR_DECISION.explanation),
+      itemCard("Artçı sarsıntı", AFTERSHOCK.explanation)
+    );
+
+    const link = el("a", "e-Devlet: Afet ve Acil Durum Toplanma Alanı Sorgulama", "result-link-btn");
     link.href = ASSEMBLY_URL;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
-    const linkLine = el("p");
-    linkLine.appendChild(link);
-    const note = el("p", "Not: Puanlama ve pil kuralları oyun tasarımıdır; hazırlık bilgileri AFAD kaynaklıdır.");
-    note.style.color = "#64748b";
+    const note = el("p", "Not: Puanlama ve pil kuralları oyun tasarımıdır; hazırlık bilgileri AFAD kaynaklıdır.", "result-note");
     const again = el("button", "Tekrar oyna", "start-button");
     again.type = "button";
-    again.style.marginTop = "1rem";
     again.addEventListener("click", () => window.location.reload());
-    card.append(linkLine, note, again);
-    again.focus();
+
+    card.append(hero, rows, grid, missingSection, decisions, link, note, again);
+    title.tabIndex = -1;
+    title.focus();
   }
 
   function show(summary) {
+    card.className = "result-card result-reunion";
     card.replaceChildren();
-    const title = el("h2", "Toplanma Alanına Ulaştın", "pause-title");
+    const badge = el("p", "GÜVENLİ ALAN", "result-badge");
+    const title = el("h2", "Toplanma Alanına Ulaştın", "result-heading");
     title.id = "result-title";
-    title.style.textAlign = "center";
-    const text = el("p", "Ailene kavuştun.");
-    card.append(title, text);
+    const highlight = el("div", "", "result-highlight");
+    highlight.appendChild(el("p", "Ailene kavuştun."));
     if (summary.events && summary.events.escortArrived) {
-      card.appendChild(el("p", "Yaşlı komşun da güvenle toplanma alanına ulaştı."));
+      highlight.appendChild(el("p", "Yaşlı komşun da güvenle toplanma alanına ulaştı."));
     }
     const next = el("button", "Sonucu gör", "start-button");
     next.type = "button";
-    next.style.marginTop = "1rem";
     next.addEventListener("click", () => showScore(summary));
-    card.appendChild(next);
+    card.append(badge, title, highlight, next);
     overlay.hidden = false;
     next.focus();
   }
