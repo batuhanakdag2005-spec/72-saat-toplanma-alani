@@ -1,9 +1,9 @@
-import { createCues } from "./audioCues.js?v=5";
+import { createCues } from "./audioCues.js?v=6";
 
 // Web Audio ile üretilen arka plan: dış ses dosyası yok. Kurulum kısıtlı tarayıcıda da fırlatmaz.
 
 const STORAGE_KEY = "72saat_muted";
-const MASTER_LEVEL = 0.21;
+const MASTER_LEVEL = 0.46;
 const DUCK_LEVEL = 0.25;
 
 let context = null;
@@ -56,6 +56,16 @@ function resumeContext() {
   if (pending && typeof pending.catch === "function") pending.catch(() => {});
 }
 
+// Otomatik oynatma sesi askıda bırakırsa, sonraki tıklama veya tuş açar.
+function onGestureResume() {
+  if (context && context.state === "suspended") resumeContext();
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("pointerdown", onGestureResume);
+  window.addEventListener("keydown", onGestureResume);
+}
+
 function ensureContext() {
   if (context) {
     resumeContext();
@@ -75,7 +85,7 @@ function ensureContext() {
 
   musicFilter = context.createBiquadFilter();
   musicFilter.type = "lowpass";
-  musicFilter.frequency.value = 540;
+  musicFilter.frequency.value = 1600;
   musicFilter.Q.value = 0.6;
   musicGain = context.createGain();
   musicGain.gain.value = 1;
@@ -124,6 +134,19 @@ export function setMuted(value) {
 export function toggleMute() {
   safeEnsure();
   setMuted(!muted);
+  if (!muted) {
+    safeEnsure();
+    try {
+      if (context && masterGain) {
+        const now = context.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setValueAtTime(MASTER_LEVEL, now);
+      }
+      cues.playTap();
+    } catch (_error) {
+      // Onay tıklaması olmazsa ses açık kalır.
+    }
+  }
   return muted;
 }
 

@@ -30,18 +30,28 @@ function at(context, when) {
   return Math.max(when, context.currentTime + 0.005);
 }
 
-function blip(context, dest, when, freq, dur, level) {
+function tone(context, dest, when, freq, dur, level, type, endFreq, filterHz) {
   const start = at(context, when);
   const osc = context.createOscillator();
   const gain = context.createGain();
-  osc.type = "sine";
+  const attack = Math.min(0.02, Math.max(0.008, dur * 0.22));
+  osc.type = type || "sine";
   osc.frequency.setValueAtTime(freq, start);
-  osc.frequency.exponentialRampToValueAtTime(Math.max(30, freq * 0.72), start + dur);
+  if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, start + dur);
   gain.gain.setValueAtTime(0.0001, start);
-  gain.gain.exponentialRampToValueAtTime(level, start + 0.02);
+  gain.gain.exponentialRampToValueAtTime(level, start + attack);
   gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
   osc.connect(gain);
-  gain.connect(dest);
+  if (filterHz) {
+    const filter = context.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(filterHz, start);
+    filter.Q.value = 0.7;
+    gain.connect(filter);
+    filter.connect(dest);
+  } else {
+    gain.connect(dest);
+  }
   osc.start(start);
   osc.stop(start + dur + 0.03);
 }
@@ -154,59 +164,79 @@ export function createCues(kit) {
     playHouse() {
       const part = startBed(
         [
-          { freq: 55, level: 0.72 },
-          { freq: 82.41, level: 0.28, detune: 6 }
+          { freq: 220, type: "sine", level: 0.32 },
+          { freq: 261.63, type: "triangle", level: 0.24 },
+          { freq: 329.63, type: "sine", level: 0.18 },
+          { freq: 110, type: "sine", level: 0.26 }
         ],
-        0.5,
-        480
+        0.38,
+        1400
       );
-      bindPulse(part, 72, (dest, when) => blip(kit.context(), dest, when, 92, 0.2, 0.07));
+      const beat = 60 / 84;
+      let step = 0;
+      bindPulse(part, 84, (_dest, when) => {
+        const bus = kit.musicGain();
+        const freq = step % 2 === 0 ? 220 : 196;
+        step += 1;
+        tone(kit.context(), bus, when, freq, 0.22, 0.28, "triangle", 0, 1100);
+        tone(kit.context(), bus, when + beat * 0.5, 520, 0.06, 0.1, "sine");
+      });
     },
     playStreet() {
       const part = startBed(
         [
-          { freq: 55, level: 0.62 },
-          { freq: 82.41, level: 0.34, detune: -5 },
-          { freq: 110, type: "triangle", level: 0.16, detune: 4 },
-          { freq: 130.81, level: 0.22 }
+          { freq: 110, type: "triangle", level: 0.3 },
+          { freq: 220, type: "sine", level: 0.28 },
+          { freq: 261.63, type: "triangle", level: 0.22 },
+          { freq: 329.63, type: "sine", level: 0.18 }
         ],
-        0.58,
-        760
+        0.42,
+        1850
       );
-      bindPulse(part, 88, (dest, when) => {
-        const context = kit.context();
-        blip(context, dest, when, 64, 0.16, 0.11);
-        blip(context, dest, when + 0.17, 48, 0.2, 0.06);
+      const steps = [220, 261.63, 329.63, 261.63, 293.66, 329.63, 392, 329.63];
+      let step = 0;
+      bindPulse(part, 104, (_dest, when) => {
+        const bus = kit.musicGain();
+        const freq = steps[step % steps.length];
+        step += 1;
+        tone(kit.context(), bus, when, freq, 0.24, 0.3, "triangle", 0, 1500);
+        tone(kit.context(), bus, when, 165, 0.15, 0.32, "triangle", 95);
       });
     },
     playResult() {
       startBed(
         [
-          { freq: 87.31, level: 0.5 },
-          { freq: 110, level: 0.32 },
-          { freq: 130.81, level: 0.4 },
-          { freq: 174.61, level: 0.22 }
+          { freq: 174.61, type: "sine", level: 0.28 },
+          { freq: 220, type: "sine", level: 0.22 },
+          { freq: 261.63, type: "triangle", level: 0.2 },
+          { freq: 329.63, type: "sine", level: 0.16 },
+          { freq: 349.23, type: "sine", level: 0.14 }
         ],
-        0.46,
-        880,
-        0.3
+        0.42,
+        1800,
+        0.25
       );
+    },
+    playTap() {
+      const context = kit.context();
+      if (!context) return;
+      tone(context, kit.sfxGain(), context.currentTime, 740, 0.09, 0.24, "sine");
     },
     playPickup() {
       const context = kit.context();
       const now = context.currentTime;
       const dest = kit.sfxGain();
-      chime(context, dest, 523.25, now, 0.28, 0.16);
-      chime(context, dest, 783.99, now + 0.09, 0.34, 0.11);
+      chime(context, dest, 523.25, now, 0.28, 0.34);
+      chime(context, dest, 783.99, now + 0.09, 0.34, 0.3);
     },
     playDecision(correct) {
       const context = kit.context();
       const now = context.currentTime;
       const dest = kit.sfxGain();
       if (correct) {
-        chime(context, dest, 392, now, 0.32, 0.13);
-        chime(context, dest, 493.88, now + 0.09, 0.36, 0.11);
-        chime(context, dest, 587.33, now + 0.16, 0.42, 0.09);
+        chime(context, dest, 392, now, 0.32, 0.34);
+        chime(context, dest, 493.88, now + 0.09, 0.36, 0.31);
+        chime(context, dest, 587.33, now + 0.16, 0.42, 0.28);
         return;
       }
       chime(context, dest, 196, now, 0.24, 0.12);
@@ -220,7 +250,7 @@ export function createCues(kit) {
       const gain = context.createGain();
       const filter = context.createBiquadFilter();
       filter.type = "lowpass";
-      filter.frequency.value = 150;
+      filter.frequency.value = 340;
       filter.Q.value = 0.65;
       gain.gain.setValueAtTime(0.0001, now);
       gain.gain.linearRampToValueAtTime(0.42, now + attack);
@@ -247,6 +277,17 @@ export function createCues(kit) {
       oscGain.connect(filter);
       osc.start(now);
       osc.stop(now + dur + 0.05);
+
+      const body = context.createOscillator();
+      const bodyGain = context.createGain();
+      body.type = "triangle";
+      body.frequency.setValueAtTime(110, now);
+      body.frequency.exponentialRampToValueAtTime(75, now + dur);
+      bodyGain.gain.value = 0.58;
+      body.connect(bodyGain);
+      bodyGain.connect(filter);
+      body.start(now);
+      body.stop(now + dur + 0.05);
     }
   };
 }

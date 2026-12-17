@@ -1,4 +1,4 @@
-import { playDecision } from "../core/audio.js?v=5";
+import { playDecision } from "../core/audio.js?v=6";
 import { onLangChange, pick, t } from "../core/i18n.js?v=4";
 
 function createEl(tag, className, text) {
