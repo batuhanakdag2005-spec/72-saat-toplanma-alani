@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { onLangChange, t } from "../core/i18n.js?v=4";
 
 const INTERACT_DISTANCE = 2.5;
 
@@ -16,7 +17,7 @@ export function createHouseExit({ scene, camera, context, doorMeshes }) {
 
     isLookedAt = nextLookedAt;
     if (typeof context.setDoorPrompt === "function") {
-      context.setDoorPrompt(isLookedAt ? "E: Evden çık" : "");
+      context.setDoorPrompt(isLookedAt ? t("E: Leave the house", "E: Evden çık") : "");
     }
   }
 
@@ -59,7 +60,13 @@ export function createHouseExit({ scene, camera, context, doorMeshes }) {
     }
   }
 
+  const stopLang = onLangChange(() => {
+    if (!isLookedAt || typeof context.setDoorPrompt !== "function") return;
+    context.setDoorPrompt(t("E: Leave the house", "E: Evden çık"));
+  });
+
   function dispose() {
+    stopLang();
     window.removeEventListener("keydown", handleKeyDown);
     setLookedAt(false);
     doorMeshSet.clear();

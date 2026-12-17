@@ -55,7 +55,7 @@ export const FURNITURE_FOOTPRINTS = Object.freeze([
 export const ROOMS = Object.freeze([
   Object.freeze({
     id: "bedroom",
-    name: "Yatak Odası",
+    name: { en: "Bedroom", tr: "Yatak Odası" },
     minX: -4.0,
     maxX: -0.1,
     minZ: -2.0,
@@ -63,7 +63,7 @@ export const ROOMS = Object.freeze([
   }),
   Object.freeze({
     id: "living-kitchen",
-    name: "Salon-Mutfak",
+    name: { en: "Living room and kitchen", tr: "Salon-Mutfak" },
     minX: 0.1,
     maxX: 5.1,
     minZ: -2.0,

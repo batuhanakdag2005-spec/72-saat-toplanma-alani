@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { pick, t } from "../core/i18n.js?v=4";
 import {
   DOORWAY_HALF_WIDTH,
   DOORWAY_HEIGHT,
@@ -9,11 +10,11 @@ import {
   WALL_THICKNESS,
   getRoomAt,
   isWalkable
-} from "./houseLayout.js";
-import { createHouseItems } from "./houseItems.js";
-import { createHouseExit } from "./houseExit.js";
-import { createHouseLighting } from "./houseLighting.js";
-import { createHouseFurniture } from "./houseFurniture.js";
+} from "./houseLayout.js?v=4";
+import { createHouseItems } from "./houseItems.js?v=4";
+import { createHouseExit } from "./houseExit.js?v=4";
+import { createHouseLighting } from "./houseLighting.js?v=4";
+import { createHouseFurniture } from "./houseFurniture.js?v=4";
 
 export function createHouseScene(context) {
   const scene = new THREE.Scene();
@@ -173,7 +174,12 @@ export function createHouseScene(context) {
       visitedRooms.add(currentRoom.id);
       const cost = context.flashlightCost;
       context.spendBattery(cost);
-      context.showMessage(currentRoom.name + ": Fenerle odaya girdin (−%" + cost + ")");
+      context.showMessage(
+        pick(currentRoom.name) + t(
+          ": You entered with the flashlight (−%" + cost + ")",
+          ": Fenerle odaya girdin (−%" + cost + ")"
+        )
+      );
     }
 
     items.update();

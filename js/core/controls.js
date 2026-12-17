@@ -1,9 +1,15 @@
 import { PointerLockControls } from "three/addons/controls/PointerLockControls.js";
-import { moveStreetBody } from "./followCamera.js";
+import { moveStreetBody } from "./followCamera.js?v=4";
+import { onLangChange, t } from "./i18n.js?v=4";
 
 const EYE_HEIGHT = 1.6;
 const WALK_SPEED = 3.0;
-const LOCK_ERROR_TEXT = "Fare kilidi alınamadı. Tekrar 'Devam et' düğmesine bas.";
+function lockErrorText() {
+  return t(
+    "Pointer lock failed. Press Continue again.",
+    "Fare kilidi alınamadı. Tekrar 'Devam et' düğmesine bas."
+  );
+}
 
 export function createControls({
   camera,
@@ -22,6 +28,7 @@ export function createControls({
   const pointerLock = new PointerLockControls(camera, canvas);
   const pressedKeys = new Set();
   let hasLockedOnce = false;
+  let lockError = false;
 
   function clearKeys() {
     pressedKeys.clear();
@@ -55,6 +62,7 @@ export function createControls({
     if (pauseOverlay) {
       pauseOverlay.hidden = true;
     }
+    lockError = false;
     setPauseNote("");
   }
 
@@ -126,7 +134,8 @@ export function createControls({
     if (typeof onPause === "function") {
       onPause();
     }
-    setPauseNote(LOCK_ERROR_TEXT);
+    lockError = true;
+    setPauseNote(lockErrorText());
     showPauseOverlay();
   }
 
@@ -208,7 +217,12 @@ export function createControls({
     camera.position.y = EYE_HEIGHT;
   }
 
+  const stopLang = onLangChange(() => {
+    if (lockError) setPauseNote(lockErrorText());
+  });
+
   function dispose() {
+    stopLang();
     clearKeys();
     window.removeEventListener("keydown", handleKeyDown);
     window.removeEventListener("keyup", handleKeyUp);

@@ -1,11 +1,26 @@
-import { createControls } from "./core/controls.js";
-import { createStreetScene } from "./scenes/street3d.js?v=3";
-import { createStreetEvent } from "./ui/streetEvent.js";
-import { createResultScreen } from "./ui/resultScreen.js";
+import { onLangChange, t } from "./core/i18n.js?v=4";
+import { createControls } from "./core/controls.js?v=4";
+import { createStreetScene } from "./scenes/street3d.js?v=4";
+import { createStreetEvent } from "./ui/streetEvent.js?v=4";
+import { createResultScreen } from "./ui/resultScreen.js?v=4";
 
-const STREET_HINT = "WASD: yürü · Fare: bak · V: kamera · Shift: koş · B: çanta · T: telefon · Esc: duraklat";
-const CAMERA_HINT = "V: kamera değiştir · Shift: koş";
-const STREET_START_TEXT = "Mahalleye çıktın. Başlamak için ekrana tıkla";
+function streetHintText() {
+  return t(
+    "WASD: walk · Mouse: look · V: camera · Shift: sprint · B: bag · T: phone · Esc: pause",
+    "WASD: yürü · Fare: bak · V: kamera · Shift: koş · B: çanta · T: telefon · Esc: duraklat"
+  );
+}
+
+function cameraHintText() {
+  return t("V: switch camera · Shift: sprint", "V: kamera değiştir · Shift: koş");
+}
+
+function streetStartText() {
+  return t(
+    "You are out in the neighborhood. Click the screen to begin",
+    "Mahalleye çıktın. Başlamak için ekrana tıkla"
+  );
+}
 
 function handleArrival(env, streetScene) {
   env.setPhase("arrived");
@@ -43,8 +58,8 @@ export function beginStreet(env) {
   if (env.bag && env.bag.setStreetMode) env.bag.setStreetMode(true);
   if (env.phone && env.phone.setStreetMode) env.phone.setStreetMode(true);
   env.resultScreen = createResultScreen(env.gameView);
-  env.setHint(CAMERA_HINT);
-  env.showMessage(STREET_START_TEXT, { persistent: true });
+  env.setHint(cameraHintText());
+  env.showMessage(streetStartText(), { persistent: true });
   env.setPhase("street");
 
   const streetEvent = createStreetEvent({
@@ -54,10 +69,11 @@ export function beginStreet(env) {
   if (typeof env.setStreetEvent === "function") env.setStreetEvent(streetEvent);
 
   let streetScene = null;
+  let streetLockedOnce = false;
   streetScene = createStreetScene({
     showMessage: env.showMessage,
     setHint: env.setHint,
-    streetHint: STREET_HINT,
+    streetHint: streetHintText,
     isPlayActive: env.isPlayActive,
     getBattery: env.getBattery,
     isPanelOpen: () => streetEvent.isOpen() || env.isAnyPanelOpen(),
@@ -80,7 +96,8 @@ export function beginStreet(env) {
     getSpeed: streetScene.moveSpeed,
     isUiPanelOpen: env.isAnyPanelOpen,
     onFirstLock: () => {
-      env.setHint(STREET_HINT);
+      streetLockedOnce = true;
+      env.setHint(streetHintText());
       env.handleFirstLock();
     },
     onPause: env.engine.stop,
@@ -90,4 +107,10 @@ export function beginStreet(env) {
   env.setControls(controls);
   env.engine.setScene(streetScene, controls.update);
   env.engine.start();
+
+  onLangChange(() => {
+    if (streetLockedOnce) return;
+    env.setHint(cameraHintText());
+    env.showMessage(streetStartText(), { persistent: true });
+  });
 }

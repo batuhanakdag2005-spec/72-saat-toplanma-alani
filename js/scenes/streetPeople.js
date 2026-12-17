@@ -5,9 +5,9 @@ import {
   PARK,
   toWorld,
   yawFromDir
-} from "./streetPaths.js";
-import { createPeoplePainter } from "./streetPeopleDraw.js";
-import { isWalkable } from "./streetLayout.js";
+} from "./streetPaths.js?v=4";
+import { createPeoplePainter } from "./streetPeopleDraw.js?v=4";
+import { isWalkable } from "./streetLayout.js?v=4";
 
 function onRoad(index, along, lateral) {
   const seg = SEGMENTS[index];
@@ -146,7 +146,8 @@ export function createStreetPeople(scene, trackGeometry, trackMaterial) {
           const dir = new THREE.Vector3();
           player.getWorldDirection(dir);
           const gap = Math.hypot(player.x - elder.x, player.z - elder.z);
-          const moved = stepToward(elder, player.x - dir.x * 2.5, player.z - dir.z * 2.5, gap > 10 ? 2.6 : 1.6, dt, canWalk);
+          const followSpeed = gap > 8 ? 3.5 : 2.2;
+          const moved = stepToward(elder, player.x - dir.x * 2.5, player.z - dir.z * 2.5, followSpeed, dt, canWalk);
           if (!moved && elder.stuck > 2 && canWalk) {
             for (const back of [2.5, 3.5, 4.5, 6]) {
               const sx = player.x - dir.x * back;

@@ -1,6 +1,7 @@
 // Sokak sahnesinde sol üstte duran canlı mini harita (Rota Haritası).
 // Saf HTML5 2D Canvas; dış bağımlılık yok. Oyun mantığına, çarpışmaya ve puanlamaya dokunmaz.
-import { SEGMENTS, MOUTHS, DRAW_EXTRA, START_POSITION, PARK } from "../scenes/streetPaths.js";
+import { onLangChange, t } from "../core/i18n.js?v=4";
+import { SEGMENTS, MOUTHS, DRAW_EXTRA, START_POSITION, PARK } from "../scenes/streetPaths.js?v=4";
 
 // Rota 1: Otopark avlusu (başlangıç) -> J1 -> Hürriyet bağlantısı (C) -> Hürriyet Cd. -> H
 // -> Turgut Özal Cd. -> Y -> Sj -> Selen Sk. -> toplanma alanı parkının karşısı.
@@ -53,19 +54,32 @@ export function createMinimap(container) {
 
   const title = document.createElement("p");
   title.className = "minimap-title";
-  title.textContent = "Rota Haritası";
 
   const canvas = document.createElement("canvas");
   canvas.className = "minimap-canvas";
 
   const legend = document.createElement("ul");
   legend.className = "minimap-legend";
-  for (const [cls, text] of [["route", "Rota 1"], ["park", "Toplanma Alanı"], ["player", "Sen"]]) {
+  const legendItems = [
+    ["route", () => t("Route 1", "Rota 1")],
+    ["park", () => t("Assembly Area", "Toplanma Alanı")],
+    ["player", () => t("You", "Sen")]
+  ];
+  const legendLabels = [];
+  for (const [cls, text] of legendItems) {
     const li = document.createElement("li");
     const dot = document.createElement("span");
     dot.className = "minimap-key minimap-key-" + cls;
-    li.append(dot, document.createTextNode(text));
+    const labelNode = document.createTextNode(text());
+    legendLabels.push({ labelNode, text });
+    li.append(dot, labelNode);
     legend.append(li);
+  }
+
+  function applyCopy() {
+    title.textContent = t("Route map", "Rota Haritası");
+    for (const item of legendLabels) item.labelNode.textContent = item.text();
+    draw(last);
   }
 
   root.append(title, canvas, legend);
@@ -178,7 +192,7 @@ export function createMinimap(container) {
     ctx.arc(sx, sz, 4, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    label("Ev", sx + 12, sz - 7, "#e2e8f0");
+    label(t("Home", "Ev"), sx + 12, sz - 7, "#e2e8f0");
 
     // Toplanma alanı işareti (parlayan zümrüt)
     const gx = px(PARK.x);
@@ -238,13 +252,15 @@ export function createMinimap(container) {
     cssW = 0;
     draw(last);
   }
+  const stopLang = onLangChange(applyCopy);
   window.addEventListener("resize", onResize);
-  update(last);
+  applyCopy();
 
   return {
     element: root,
     update,
     dispose() {
+      stopLang();
       window.removeEventListener("resize", onResize);
       root.remove();
     }

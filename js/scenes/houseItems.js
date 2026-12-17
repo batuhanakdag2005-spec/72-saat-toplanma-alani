@@ -1,7 +1,8 @@
 import * as THREE from "three";
-import { HOUSE_ITEMS } from "../data/houseData.js";
-import { ITEM_SIZE, ITEM_SPOTS } from "./houseLayout.js";
-import { createItemModel } from "./itemModels.js";
+import { onLangChange, pick, t } from "../core/i18n.js?v=4";
+import { HOUSE_ITEMS } from "../data/houseData.js?v=4";
+import { ITEM_SIZE, ITEM_SPOTS } from "./houseLayout.js?v=4";
+import { createItemModel } from "./itemModels.js?v=4";
 
 const ITEM_COLOR = 0xd9a441;
 const HIGHLIGHT_EMISSIVE = 0x554411;
@@ -76,7 +77,7 @@ export function createHouseItems({ scene, camera, context, trackGeometry, trackM
         partMaterial.emissive.setHex(HIGHLIGHT_EMISSIVE);
       }
       if (typeof context.setLookPrompt === "function") {
-        context.setLookPrompt("E: Al — " + lookedAtEntry.item.name);
+        context.setLookPrompt(t("E: Take — ", "E: Al — ") + pick(lookedAtEntry.item.name));
       }
     } else if (typeof context.setLookPrompt === "function") {
       context.setLookPrompt("");
@@ -140,7 +141,13 @@ export function createHouseItems({ scene, camera, context, trackGeometry, trackM
     }
   }
 
+  const stopLang = onLangChange(() => {
+    if (!lookedAtEntry || typeof context.setLookPrompt !== "function") return;
+    context.setLookPrompt(t("E: Take — ", "E: Al — ") + pick(lookedAtEntry.item.name));
+  });
+
   function dispose() {
+    stopLang();
     window.removeEventListener("keydown", handleKeyDown);
     setLookedAt(null);
     entriesById.clear();

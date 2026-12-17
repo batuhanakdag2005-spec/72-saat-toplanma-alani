@@ -1,7 +1,11 @@
+import { onLangChange, pick, t } from "../core/i18n.js?v=4";
+
 const MAX_BAG_SIZE = 10;
 const FEEDBACK_DURATION_MS = 7000;
-const BAG_FULL_MESSAGE =
-  "Çanta dolu (10/10). Yeni eşya eklemek için çantadaki bir eşyayı çıkarabilirsin.";
+const BAG_FULL_MESSAGE = {
+  en: "The bag is full (10/10). To add a new item, you can take one out of the bag.",
+  tr: "Çanta dolu (10/10). Yeni eşya eklemek için çantadaki bir eşyayı çıkarabilirsin."
+};
 
 function createEl(tag, className, styles) {
   const el = document.createElement(tag);
@@ -16,7 +20,7 @@ function createEl(tag, className, styles) {
 
 function createStatusBadge(isCorrect) {
   const badge = createEl("span", isCorrect ? "status-badge is-correct" : "status-badge is-wrong");
-  badge.textContent = isCorrect ? "✓ Doğru" : "✕ Yanlış";
+  badge.textContent = isCorrect ? t("✓ Correct", "✓ Doğru") : t("✕ Wrong", "✕ Yanlış");
   return badge;
 }
 
@@ -38,21 +42,21 @@ function createBagOverlay(onClose) {
   title.id = "bag-panel-title";
 
   const emptyText = createEl("p", "bag-empty", { textAlign: "center" });
-  emptyText.textContent = "Henüz çantaya eşya eklenmedi.";
+  emptyText.textContent = "";
 
   const streetNote = createEl("p", "", {
     margin: "0 0 0.8rem",
     color: "#64748b",
     fontSize: "0.92rem"
   });
-  streetNote.textContent = "Sokakta çantadan eşya çıkarılamaz.";
+  streetNote.textContent = "";
   streetNote.hidden = true;
 
   const list = createEl("ul", "bag-items");
   const actions = createEl("div", "actions");
   const closeButton = createEl("button", "start-button");
   closeButton.type = "button";
-  closeButton.textContent = "Kapat";
+  closeButton.textContent = "";
   closeButton.addEventListener("click", onClose);
   actions.appendChild(closeButton);
 
@@ -66,6 +70,7 @@ export function createBag({ container, topBar, onRemoved, onPanelOpenChange, can
   let isPanelOpen = false;
   let streetMode = false;
   let feedbackTimerId = null;
+  let lastFeedback = null;
 
   const counterWrapper = createEl("div", "battery-status", { marginRight: "0.75rem" });
   counterWrapper.setAttribute("role", "status");
@@ -114,7 +119,17 @@ export function createBag({ container, topBar, onRemoved, onPanelOpenChange, can
   const panel = createBagOverlay(() => closePanel("button"));
   container.append(crosshairEl, promptEl, feedbackEl, panel.overlay);
 
+  function applyBagChrome() {
+    panel.emptyText.textContent = t("Nothing in the bag yet.", "Henüz çantaya eşya eklenmedi.");
+    panel.streetNote.textContent = t(
+      "Items cannot be taken out of the bag on the street.",
+      "Sokakta çantadan eşya çıkarılamaz."
+    );
+    panel.closeButton.textContent = t("Close", "Kapat");
+  }
+
   function showFeedback(type, itemOrMessage) {
+    lastFeedback = { type, itemOrMessage };
     if (feedbackTimerId !== null) {
       window.clearTimeout(feedbackTimerId);
       feedbackTimerId = null;
@@ -128,12 +143,12 @@ export function createBag({ container, topBar, onRemoved, onPanelOpenChange, can
       feedbackEl.appendChild(createStatusBadge(itemOrMessage.isCorrect));
 
       const textEl = createEl("p", "feedback-text");
-      textEl.textContent = itemOrMessage.feedback;
+      textEl.textContent = pick(itemOrMessage.feedback);
       feedbackEl.appendChild(textEl);
     } else {
       feedbackEl.classList.add("feedback-neutral");
       const infoEl = createEl("p", "feedback-text");
-      infoEl.textContent = itemOrMessage;
+      infoEl.textContent = pick(itemOrMessage);
       feedbackEl.appendChild(infoEl);
     }
 
@@ -145,7 +160,8 @@ export function createBag({ container, topBar, onRemoved, onPanelOpenChange, can
   }
 
   function renderBag(focusIndex = null) {
-    const label = "Çanta: " + bag.length + "/" + MAX_BAG_SIZE;
+    applyBagChrome();
+    const label = t("Bag: ", "Çanta: ") + bag.length + "/" + MAX_BAG_SIZE;
     counterText.textContent = label;
     panel.title.textContent = label;
     panel.emptyText.hidden = bag.length > 0;
@@ -159,7 +175,7 @@ export function createBag({ container, topBar, onRemoved, onPanelOpenChange, can
         { cursor: "default" }
       );
       const nameSpan = createEl("span");
-      nameSpan.textContent = (item.isCorrect ? "✓ " : "✕ ") + item.name;
+      nameSpan.textContent = (item.isCorrect ? "✓ " : "✕ ") + pick(item.name);
       row.appendChild(nameSpan);
 
       if (!streetMode) {
@@ -174,8 +190,8 @@ export function createBag({ container, topBar, onRemoved, onPanelOpenChange, can
           cursor: "pointer"
         });
         removeBtn.type = "button";
-        removeBtn.textContent = "Çıkar";
-        removeBtn.setAttribute("aria-label", item.name + " eşyasını çantadan çıkar");
+        removeBtn.textContent = t("Remove", "Çıkar");
+        removeBtn.setAttribute("aria-label", pick(item.name) + t(" — remove from bag", " eşyasını çantadan çıkar"));
         removeBtn.addEventListener("click", () => removeItem(item.id, index));
         row.appendChild(removeBtn);
         removeButtons.push(removeBtn);
@@ -215,7 +231,10 @@ export function createBag({ container, topBar, onRemoved, onPanelOpenChange, can
     }
 
     bag = bag.filter((entry) => entry.id !== itemId);
-    showFeedback("neutral", removed.name + " çantadan çıkarıldı.");
+    showFeedback("neutral", {
+      en: removed.name.en + " was taken out of the bag.",
+      tr: removed.name.tr + " çantadan çıkarıldı."
+    });
     renderBag(focusIndex);
     if (typeof onRemoved === "function") {
       onRemoved(removed);
@@ -269,6 +288,7 @@ export function createBag({ container, topBar, onRemoved, onPanelOpenChange, can
   }
 
   function dispose() {
+    stopLang();
     window.removeEventListener("keydown", handleKeyDown);
     if (feedbackTimerId !== null) {
       window.clearTimeout(feedbackTimerId);
@@ -280,6 +300,13 @@ export function createBag({ container, topBar, onRemoved, onPanelOpenChange, can
     feedbackEl.remove();
     panel.overlay.remove();
   }
+
+  const stopLang = onLangChange(() => {
+    renderBag(null);
+    if (lastFeedback && !feedbackEl.hidden) {
+      showFeedback(lastFeedback.type, lastFeedback.itemOrMessage);
+    }
+  });
 
   window.addEventListener("keydown", handleKeyDown);
   renderBag();

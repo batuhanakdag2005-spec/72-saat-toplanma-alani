@@ -18,7 +18,7 @@ export {
   Y_POINT,
   LAYOUT_SCALE,
   BARRIER
-} from "./streetPaths.js";
+} from "./streetPaths.js?v=4";
 
 import {
   SEGMENTS,
@@ -34,7 +34,7 @@ import {
   BARRIER,
   toWorld,
   inRect
-} from "./streetPaths.js";
+} from "./streetPaths.js?v=4";
 
 const MARGIN = 0.3;
 

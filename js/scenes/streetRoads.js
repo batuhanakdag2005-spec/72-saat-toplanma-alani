@@ -9,7 +9,7 @@ import {
   Y_POINT,
   LAYOUT_SCALE,
   toWorld
-} from "./streetLayout.js";
+} from "./streetLayout.js?v=4";
 
 const ASPHALT = 0x3a3d42;
 const WALK = 0xc8c2b4;

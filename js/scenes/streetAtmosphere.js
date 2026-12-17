@@ -1,11 +1,24 @@
 import * as THREE from "three";
-import { SEGMENTS, FALLEN_TREES, TIP_TREES, SWAY_LAMPS, toWorld } from "./streetLayout.js";
+import { pick } from "../core/i18n.js?v=4";
+import { SEGMENTS, FALLEN_TREES, TIP_TREES, SWAY_LAMPS, toWorld } from "./streetLayout.js?v=4";
 
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const PLASTER = "Hafif bir sarsıntı oldu. Bina cephesinden parçalar düştü.";
-const LAMP_TEXT = "Yakındaki direk sarsıntıyla eğildi! C: çömel, sonra açık taraftan geç.";
-const LAMP_OK = "✓ Eğildin, şimdi açık taraftan geç.";
-const TREE_TEXT = "Önündeki ağaç yana devrildi.";
+const PLASTER = {
+  en: "There was a light tremor. Pieces fell from the building front.",
+  tr: "Hafif bir sarsıntı oldu. Bina cephesinden parçalar düştü."
+};
+const LAMP_TEXT = {
+  en: "A nearby pole leaned in the tremor! C: crouch, then pass on the open side.",
+  tr: "Yakındaki direk sarsıntıyla eğildi! C: çömel, sonra açık taraftan geç."
+};
+const LAMP_OK = {
+  en: "✓ You crouched. Now pass on the open side.",
+  tr: "✓ Eğildin, şimdi açık taraftan geç."
+};
+const TREE_TEXT = {
+  en: "The tree ahead of you fell sideways.",
+  tr: "Önündeki ağaç yana devrildi."
+};
 
 function nearest(x, z) {
   let best = null;
@@ -142,7 +155,7 @@ export function createStreetAtmosphere(scene, context) {
         if (lampCrouch) lampHeld += dt;
         if (!lampPraised && lampHeld >= 0.5) {
           lampPraised = true;
-          speak(LAMP_OK);
+          speak(pick(LAMP_OK));
         }
         if (lampLeft <= 0) {
           lampLeft = 0;
@@ -159,7 +172,7 @@ export function createStreetAtmosphere(scene, context) {
         plasterOn = true;
         dropBits(info.x, info.z);
         rumble(1.4, 0.018);
-        speak(PLASTER);
+        speak(pick(PLASTER));
       }
       if (!reduced) {
         for (const bit of bits) {
@@ -179,7 +192,7 @@ export function createStreetAtmosphere(scene, context) {
           lampHeld = 0;
           lampCrouch = false;
           lampPraised = false;
-          speak(LAMP_TEXT);
+          speak(pick(LAMP_TEXT));
         }
         if (lamp.age >= 0 && lamp.age < 1.2) {
           lamp.age += dt;
@@ -194,7 +207,7 @@ export function createStreetAtmosphere(scene, context) {
         if (fall.armed && fall.age < 0 && canSpeak(info.blocked)) {
           fall.age = reduced ? 1.2 : 0;
           if (reduced) fall.group.rotation.z = Math.PI / 2;
-          speak(TREE_TEXT);
+          speak(pick(TREE_TEXT));
         }
         if (!reduced && fall.age >= 0 && fall.age < 1.2) {
           fall.age += dt;

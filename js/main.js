@@ -1,12 +1,13 @@
-import { BATTERY_COSTS, getBattery, onBatteryChange, spendBattery } from "./core/battery.js";
-import { clearMessage, initHud, setHint, showMessage } from "./core/hud.js";
-import { createEngine } from "./core/engine.js";
-import { createControls } from "./core/controls.js";
-import { createHouseScene } from "./scenes/house3d.js";
-import { createBag } from "./ui/bag.js";
-import { createPhone } from "./ui/phone.js";
-import { createExitDialog } from "./ui/exitDialog.js";
-import { beginStreet } from "./streetPhase.js?v=3";
+import { BATTERY_COSTS, getBattery, onBatteryChange, spendBattery } from "./core/battery.js?v=4";
+import { initI18n, onLangChange, t } from "./core/i18n.js?v=4";
+import { clearMessage, initHud, setHint, showMessage } from "./core/hud.js?v=4";
+import { createEngine } from "./core/engine.js?v=4";
+import { createControls } from "./core/controls.js?v=4";
+import { createHouseScene } from "./scenes/house3d.js?v=4";
+import { createBag } from "./ui/bag.js?v=4";
+import { createPhone } from "./ui/phone.js?v=4";
+import { createExitDialog } from "./ui/exitDialog.js?v=4";
+import { beginStreet } from "./streetPhase.js?v=4";
 
 const LEAVING_CARD_MS = 1500;
 let isGameStarted = false;
@@ -33,8 +34,19 @@ function startGame() {
   gameView.hidden = false;
   document.body.classList.add("in-game");
 
-  setHint("WASD: yürü · Fare: bak · E: eşya al / kapı · B: çanta · T: telefon · Esc: duraklat");
-  showMessage("Başlamak için ekrana tıkla", { persistent: true });
+  function houseHint() {
+    return t(
+      "WASD: walk · Mouse: look · E: take item / door · B: bag · T: phone · Esc: pause",
+      "WASD: yürü · Fare: bak · E: eşya al / kapı · B: çanta · T: telefon · Esc: duraklat"
+    );
+  }
+
+  function clickToStart() {
+    return t("Click the screen to begin", "Başlamak için ekrana tıkla");
+  }
+
+  setHint(houseHint());
+  showMessage(clickToStart(), { persistent: true });
 
   let phase = "house";
   let streetHandoff = null;
@@ -219,9 +231,16 @@ function startGame() {
 
   engine.setScene(houseScene, controls.update);
   engine.start();
+
+  onLangChange(() => {
+    if (phase !== "house") return;
+    setHint(houseHint());
+    if (!hasLockedOnce) showMessage(clickToStart(), { persistent: true });
+  });
 }
 
 function init() {
+  initI18n();
   initHud();
 
   const startButton = document.getElementById("start-button");

@@ -1,5 +1,6 @@
-import { AFTERSHOCK, DEBRIS, NEIGHBOUR_DECISION, PARK_MESSAGE } from "../data/streetEventData.js";
-import { createStreetExtras, inJunction, inYard } from "./streetEventsExtra.js";
+import { onLangChange, pick } from "../core/i18n.js?v=4";
+import { AFTERSHOCK, DEBRIS, NEIGHBOUR_DECISION, PARK_MESSAGE } from "../data/streetEventData.js?v=4";
+import { createStreetExtras, inJunction, inYard } from "./streetEventsExtra.js?v=4";
 import {
   OBSTACLE_A,
   OBSTACLE_B,
@@ -8,7 +9,7 @@ import {
   YARD,
   JUNCTIONS,
   inRect
-} from "./streetLayout.js";
+} from "./streetLayout.js?v=4";
 
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -64,13 +65,18 @@ export function createStreetEvents(player, context, people) {
     return neighbourPhase === "tremor" || neighbourPhase === "panel" || neighbourPhase === "feedback";
   }
 
+  function baseHint() {
+    const hint = context.streetHint;
+    return typeof hint === "function" ? hint() : hint;
+  }
+
   function finishAftershock() {
     phase = "done";
     shake = { x: 0, z: 0 };
     crouch = false;
     const good = held >= AFTERSHOCK.hold;
     results.aftershock = good ? "crouched" : "standing";
-    context.setHint(context.streetHint);
+    context.setHint(baseHint());
     context.showMessage("");
     context.openFeedback({
       correct: good,
@@ -87,18 +93,18 @@ export function createStreetEvents(player, context, people) {
       const dist = Math.hypot(x - entry.item.x, z - entry.item.z);
       if (dist < 8 && !entry.near && !extras.blocksMessages()) {
         entry.near = true;
-        context.showMessage(DEBRIS.warning);
+        context.showMessage(pick(DEBRIS.warning));
       }
       if (entry.near && !entry.result) debrisBusy = true;
       if (!entry.result && dist < 4 && localZ(entry.item, x, z) > 0.3 && !extras.blocksMessages()) {
         entry.result = "danger";
         results.obstacle = "danger";
-        context.showMessage(DEBRIS.danger);
+        context.showMessage(pick(DEBRIS.danger));
         debrisBusy = false;
       } else if (!entry.result && entry.near && dist > 11 && !extras.blocksMessages()) {
         entry.result = "safe";
         results.obstacle = "safe";
-        context.showMessage(DEBRIS.safe);
+        context.showMessage(pick(DEBRIS.safe));
         debrisBusy = false;
       }
     }
@@ -106,7 +112,8 @@ export function createStreetEvents(player, context, people) {
 
   function updateNeighbour(dt) {
     const dist = Math.hypot(player.x - NEIGHBOUR.x, player.z - NEIGHBOUR.z);
-    if (neighbourPhase === "wait" && dist < 7 && !context.isPanelOpen()) {
+    const nearPark = Math.hypot(player.x - PARK.x, player.z - PARK.z) < 35;
+    if (neighbourPhase === "wait" && !context.isPanelOpen() && (dist < 14 || nearPark)) {
       neighbourPhase = "tremor";
       neighbourTimer = 0;
     }
@@ -115,6 +122,10 @@ export function createStreetEvents(player, context, people) {
       const amp = reduced ? 0 : 0.025;
       shake = { x: Math.sin(neighbourTimer * 40) * amp, z: Math.cos(neighbourTimer * 33) * amp };
       if (neighbourTimer >= 1.2) {
+        if (context.isPanelOpen()) {
+          shake = { x: 0, z: 0 };
+          return;
+        }
         shake = { x: 0, z: 0 };
         neighbourPhase = "panel";
         context.openDecision(NEIGHBOUR_DECISION, (id, correct) => {
@@ -140,9 +151,18 @@ export function createStreetEvents(player, context, people) {
     const dist = Math.hypot(player.x - PARK.x, player.z - PARK.z);
     if (dist < 30 && !extras.blocksMessages()) {
       parkShown = true;
-      context.showMessage(PARK_MESSAGE);
+      context.showMessage(pick(PARK_MESSAGE));
     }
   }
+
+  const stopLang = onLangChange(() => {
+    if (phase === "shake") {
+      context.showMessage(pick(AFTERSHOCK.prompt), { persistent: true });
+      context.setHint(pick(AFTERSHOCK.hint));
+      return;
+    }
+    if (!extras.isPrompting()) context.setHint(baseHint());
+  });
 
   return {
     update(dt) {
@@ -173,8 +193,8 @@ export function createStreetEvents(player, context, people) {
         phase = "shake";
         timer = 0;
         held = 0;
-        context.showMessage(AFTERSHOCK.prompt, { persistent: true });
-        context.setHint(AFTERSHOCK.hint);
+        context.showMessage(pick(AFTERSHOCK.prompt), { persistent: true });
+        context.setHint(pick(AFTERSHOCK.hint));
       }
       if (phase === "shake") {
         timer += dt;
@@ -202,6 +222,9 @@ export function createStreetEvents(player, context, people) {
     blocksWalking() {
       return phase === "shake";
     },
+    blocksAssembly() {
+      return neighbourBusy();
+    },
     peopleState() {
       return extras.peopleState();
     },
@@ -212,6 +235,7 @@ export function createStreetEvents(player, context, people) {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("keyup", onKey);
       window.removeEventListener("blur", onBlur);
+      stopLang();
       extras.dispose();
     }
   };
