@@ -317,6 +317,24 @@ export function isWalkable(x, z) {
 const busPoint = toWorld(SEGMENTS[15].yaw, Y_POINT.x, Y_POINT.z, -6, -6);
 addBlock(busPoint.x, busPoint.z, SEGMENTS[15].yaw, 4, 1.2);
 
+function edgeSpot(index, along, side) {
+  const seg = SEGMENTS[index];
+  const lateral = side * (seg.half + 0.15);
+  const point = toWorld(seg.yaw, seg.ax + seg.ux * along, seg.az + seg.uz * along, 0, lateral);
+  return { x: point.x, z: point.z, yaw: seg.yaw, index, along, side };
+}
+
+export const FALLEN_TREES = [
+  edgeSpot(0, 6, 1),
+  edgeSpot(5, 18, -1),
+  edgeSpot(1, 22, 1),
+  edgeSpot(18, 8, 1)
+];
+export const TIP_TREES = [edgeSpot(6, 28, 1), edgeSpot(3, 8, -1)];
+export const SWAY_LAMPS = [edgeSpot(5, 30, -1), edgeSpot(1, 42, 1)];
+for (const tree of FALLEN_TREES) addBlock(tree.x, tree.z, tree.yaw, 1.8, 0.45);
+for (const tree of TIP_TREES) addBlock(tree.x, tree.z, tree.yaw, 1.6, 0.45);
+
 function warnClosedRoads() {
   for (let index = 0; index < SEGMENTS.length; index += 1) {
     const seg = SEGMENTS[index];

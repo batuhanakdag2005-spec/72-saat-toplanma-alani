@@ -40,6 +40,14 @@ function createBagOverlay(onClose) {
   const emptyText = createEl("p", "bag-empty", { textAlign: "center" });
   emptyText.textContent = "Henüz çantaya eşya eklenmedi.";
 
+  const streetNote = createEl("p", "", {
+    margin: "0 0 0.8rem",
+    color: "#64748b",
+    fontSize: "0.92rem"
+  });
+  streetNote.textContent = "Sokakta çantadan eşya çıkarılamaz.";
+  streetNote.hidden = true;
+
   const list = createEl("ul", "bag-items");
   const actions = createEl("div", "actions");
   const closeButton = createEl("button", "start-button");
@@ -48,14 +56,15 @@ function createBagOverlay(onClose) {
   closeButton.addEventListener("click", onClose);
   actions.appendChild(closeButton);
 
-  card.append(title, emptyText, list, actions);
+  card.append(title, streetNote, emptyText, list, actions);
   overlay.appendChild(card);
-  return { overlay, title, emptyText, list, closeButton };
+  return { overlay, title, emptyText, list, closeButton, streetNote };
 }
 
 export function createBag({ container, topBar, onRemoved, onPanelOpenChange, canOpenPanel }) {
   let bag = [];
   let isPanelOpen = false;
+  let streetMode = false;
   let feedbackTimerId = null;
 
   const counterWrapper = createEl("div", "battery-status", { marginRight: "0.75rem" });
@@ -151,25 +160,28 @@ export function createBag({ container, topBar, onRemoved, onPanelOpenChange, can
       );
       const nameSpan = createEl("span");
       nameSpan.textContent = (item.isCorrect ? "✓ " : "✕ ") + item.name;
+      row.appendChild(nameSpan);
 
-      const removeBtn = createEl("button", "chip-remove", {
-        background: "transparent",
-        border: "1px solid currentColor",
-        borderRadius: "6px",
-        padding: "0.2rem 0.55rem",
-        color: "inherit",
-        fontWeight: "700",
-        textDecoration: "none",
-        cursor: "pointer"
-      });
-      removeBtn.type = "button";
-      removeBtn.textContent = "Çıkar";
-      removeBtn.setAttribute("aria-label", item.name + " eşyasını çantadan çıkar");
-      removeBtn.addEventListener("click", () => removeItem(item.id, index));
+      if (!streetMode) {
+        const removeBtn = createEl("button", "chip-remove", {
+          background: "transparent",
+          border: "1px solid currentColor",
+          borderRadius: "6px",
+          padding: "0.2rem 0.55rem",
+          color: "inherit",
+          fontWeight: "700",
+          textDecoration: "none",
+          cursor: "pointer"
+        });
+        removeBtn.type = "button";
+        removeBtn.textContent = "Çıkar";
+        removeBtn.setAttribute("aria-label", item.name + " eşyasını çantadan çıkar");
+        removeBtn.addEventListener("click", () => removeItem(item.id, index));
+        row.appendChild(removeBtn);
+        removeButtons.push(removeBtn);
+      }
 
-      row.append(nameSpan, removeBtn);
       panel.list.appendChild(row);
-      removeButtons.push(removeBtn);
     });
 
     if (focusIndex !== null && isPanelOpen) {
@@ -273,6 +285,11 @@ export function createBag({ container, topBar, onRemoved, onPanelOpenChange, can
   renderBag();
 
   return {
+    setStreetMode(on) {
+      streetMode = Boolean(on);
+      panel.streetNote.hidden = !streetMode;
+      if (isPanelOpen) renderBag(0);
+    },
     tryAdd,
     getItems: () => bag.slice(),
     setPrompt,

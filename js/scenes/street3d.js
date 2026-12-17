@@ -8,6 +8,7 @@ import { addQuake, createBlink } from "./streetQuake.js";
 import { addDamage } from "./streetDamage.js";
 import { createStreetPeople } from "./streetPeople.js";
 import { createStreetEvents } from "./streetEvents.js";
+import { createStreetAtmosphere } from "./streetAtmosphere.js";
 import { createStreetPlayer } from "./streetPlayer.js";
 import { placeFollowCamera } from "../core/followCamera.js";
 
@@ -112,6 +113,7 @@ export function createStreetScene(context) {
   avatar.player.pitch = look.x;
   const people = createStreetPeople(scene, (geo) => geometries.add(geo), (mat) => materials.add(mat));
   const events = createStreetEvents(avatar.player, context, people);
+  const atmosphere = createStreetAtmosphere(scene, context);
   const camDist = { value: 3.53 };
 
   function onKeyV(event) {
@@ -124,13 +126,22 @@ export function createStreetScene(context) {
 
   function update(dt) {
     spawn.update(dt);
-    const crouch = events.isCrouching();
-    avatar.tick(dt, crouch);
-    if (typeof context.setStamina === "function") context.setStamina(avatar.stamina(), avatar.player.sprinting);
     events.update(dt);
+    atmosphere.update(dt, {
+      x: avatar.player.x,
+      z: avatar.player.z,
+      walked: events.getWalked(),
+      blocked: events.atmosphereBlocked()
+    });
+    const crouch = events.isCrouching() || atmosphere.isCrouching();
+    avatar.tick(dt, crouch);
     people.update(dt, avatar.player, events.peopleState());
+    const quake = events.shakeOffset();
+    const air = atmosphere.shakeOffset();
     placeFollowCamera(
-      camera, avatar.player, dt, viewMode, crouch, events.shakeOffset(), isWalkable, camDist
+      camera, avatar.player, dt, viewMode, crouch,
+      { x: quake.x + air.x, z: quake.z + air.z },
+      isWalkable, camDist
     );
     if (fired) return;
     if (typeof context.isPlayActive === "function" && !context.isPlayActive()) return;
@@ -144,7 +155,7 @@ export function createStreetScene(context) {
 
   function dispose() {
     window.removeEventListener("keydown", onKeyV);
-    if (typeof context.setStamina === "function") context.setStamina(null);
+    atmosphere.dispose();
     avatar.dispose();
     events.dispose();
     for (const light of lights) scene.remove(light);
@@ -176,7 +187,9 @@ export function createStreetScene(context) {
     dispose,
     isWalkable: walkable,
     player: avatar.player,
-    moveSpeed: (forward, shift) => avatar.moveSpeed(forward, shift, events.isCrouching(), events.blocksWalking()),
+    moveSpeed: (forward, shift) => avatar.moveSpeed(
+      forward, shift, events.isCrouching() || atmosphere.isCrouching(), events.blocksWalking()
+    ),
     getEventResults: () => events.getResults()
   };
 }

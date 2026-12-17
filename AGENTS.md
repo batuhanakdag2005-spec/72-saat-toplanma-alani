@@ -81,8 +81,8 @@ Keep this layout; do not invent deeper trees without asking.
     streetPhase.js       # mahalle başlangıcı ve varış
     core/  battery.js  hud.js  engine.js  controls.js  followCamera.js
     data/  houseData.js  decisionData.js  streetEventData.js
-    scenes/  house3d.js  houseLighting.js  houseLayout.js  houseFurniture.js  houseItems.js  itemModels.js  houseExit.js  street3d.js  streetPaths.js  streetLayout.js  streetRoads.js  streetBuildings.js  streetProps.js  streetQuake.js  streetLighting.js  streetEvents.js  streetPeople.js  streetPeopleDraw.js  streetEventsExtra.js  streetDamage.js  streetPlayer.js
-    ui/  bag.js  phone.js  exitDialog.js  streetEvent.js  result.js
+    scenes/  house3d.js  houseLighting.js  houseLayout.js  houseFurniture.js  houseItems.js  itemModels.js  houseExit.js  street3d.js  streetPaths.js  streetLayout.js  streetRoads.js  streetBuildings.js  streetProps.js  streetQuake.js  streetLighting.js  streetEvents.js  streetPeople.js  streetPeopleDraw.js  streetEventsExtra.js  streetDamage.js  streetPlayer.js  streetAtmosphere.js
+    ui/  bag.js  phone.js  exitDialog.js  streetEvent.js  resultScreen.js
   assets/textures/       # later, student's own photos only
   content/               # AFAD-sourced facts
 ```

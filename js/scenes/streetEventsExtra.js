@@ -119,21 +119,27 @@ export function createStreetExtras(player, context, people) {
       const quiet = crowdAge < 0 || crowdAge >= 3;
       // Telefon adımında SMS/arama düğmeleriyle birleştirilecek; Karar 2 iki kez gösterilmemeli.
       if (quiet && !results.phone && results.crowd && !people.crowdBusy() && !phoneOpen && info.travel >= 200 && gates(info, [OBSTACLE_A, OBSTACLE_B])) {
-        phoneOpen = true;
-        context.showMessage(PHONE_LEAD);
-        const battery = typeof context.getBattery === "function" ? context.getBattery() : 15;
-        const data = {
-          situation: PHONE_DECISION.situation.replace("%15", "%" + battery),
-          options: PHONE_DECISION.options,
-          explanation: PHONE_DECISION.explanation
-        };
-        context.openDecision(data, (id, correct) => {
-          results.phone = id;
-          context.openFeedback({ correct, explanation: data.explanation }, () => {
-            phoneOpen = false;
-            lastMark = info.travel;
+        if (typeof context.hasSms === "function" && context.hasSms()) {
+          results.phone = "B";
+        } else {
+          phoneOpen = true;
+          context.showMessage(PHONE_LEAD);
+          const battery = typeof context.getBattery === "function" ? context.getBattery() : 15;
+          const data = {
+            situation: PHONE_DECISION.situation.replace("%15", "%" + battery),
+            options: PHONE_DECISION.options,
+            explanation: PHONE_DECISION.explanation
+          };
+          context.openDecision(data, (id, correct) => {
+            results.phone = id;
+            if (id === "B" && typeof context.markSmsFromChoice === "function") context.markSmsFromChoice();
+            else if ((id === "A" || id === "C") && typeof context.markCallFromChoice === "function") context.markCallFromChoice();
+            context.openFeedback({ correct, explanation: data.explanation }, () => {
+              phoneOpen = false;
+              lastMark = info.travel;
+            });
           });
-        });
+        }
       }
       const dist = Math.hypot(x - elder.x, z - elder.z);
       const ready = results.crowd && results.phone && !phoneOpen && !info.panel && !info.shock && !info.neighbour && info.travel >= 180;

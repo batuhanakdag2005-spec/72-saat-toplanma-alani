@@ -190,6 +190,12 @@ export function createStreetEvents(player, context, people) {
     shakeOffset() {
       return shake;
     },
+    getWalked() {
+      return walked;
+    },
+    atmosphereBlocked() {
+      return phase === "shake" || extras.blocksMessages() || context.isPanelOpen();
+    },
     isCrouching() {
       return phase === "shake" && crouch;
     },

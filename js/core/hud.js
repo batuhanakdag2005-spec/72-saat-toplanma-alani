@@ -6,8 +6,6 @@ let batteryTextEl = null;
 let batteryFillEl = null;
 let hintEl = null;
 let messageEl = null;
-let staminaRoot = null;
-let staminaFill = null;
 let messageTimerId = null;
 let unsubscribeBattery = null;
 
@@ -30,34 +28,6 @@ export function initHud() {
     unsubscribeBattery();
   }
   unsubscribeBattery = onBatteryChange(renderBattery);
-
-  const gameView = document.getElementById("game-view");
-  if (!gameView || staminaRoot) return;
-  staminaRoot = document.createElement("div");
-  staminaRoot.className = "stamina-bar is-resting";
-  staminaRoot.hidden = true;
-  staminaRoot.setAttribute("role", "meter");
-  staminaRoot.setAttribute("aria-label", "Stamina");
-  staminaRoot.setAttribute("aria-valuemin", "0");
-  staminaRoot.setAttribute("aria-valuemax", "100");
-  staminaRoot.setAttribute("aria-valuenow", "100");
-  staminaFill = document.createElement("div");
-  staminaFill.className = "stamina-fill";
-  staminaRoot.appendChild(staminaFill);
-  gameView.appendChild(staminaRoot);
-}
-
-export function setStamina(value, sprinting) {
-  if (!staminaRoot || !staminaFill) return;
-  if (value === null || value === undefined) {
-    staminaRoot.hidden = true;
-    return;
-  }
-  staminaRoot.hidden = false;
-  const pct = Math.max(0, Math.min(100, Math.round(value * 100)));
-  staminaFill.style.width = pct + "%";
-  staminaRoot.setAttribute("aria-valuenow", String(pct));
-  staminaRoot.classList.toggle("is-resting", value >= 0.999 && !sprinting);
 }
 
 export function setHint(text) {

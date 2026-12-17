@@ -50,24 +50,9 @@ export function createStreetPlayer(scene, x, z) {
       return out;
     }
   };
-  let stamina = 1;
-  let regenWait = 0;
-  let lockedOut = false;
   let phase = 0;
 
   function tick(dt, crouch) {
-    if (player.sprinting) {
-      regenWait = 0;
-      stamina = Math.max(0, stamina - dt / 6);
-      if (stamina <= 0) {
-        stamina = 0;
-        lockedOut = true;
-      }
-    } else {
-      regenWait += dt;
-      if (regenWait >= 1) stamina = Math.min(1, stamina + dt / 8);
-      if (lockedOut && stamina >= 0.3) lockedOut = false;
-    }
     const swing = !reduced && player.moving && !crouch;
     phase += swing ? dt * (player.sprinting ? 14 : 8) : 0;
     const angle = swing ? Math.sin(phase) * (player.sprinting ? 0.9 : 0.5) : 0;
@@ -85,9 +70,8 @@ export function createStreetPlayer(scene, x, z) {
 
   return {
     player,
-    stamina: () => stamina,
     moveSpeed(forward, shift, crouch, shaking) {
-      const allowed = shift && forward > 0 && !crouch && !shaking && !lockedOut && stamina > 0;
+      const allowed = shift && forward > 0 && !crouch && !shaking;
       player.sprinting = allowed;
       return allowed ? SPRINT_SPEED : WALK_SPEED;
     },

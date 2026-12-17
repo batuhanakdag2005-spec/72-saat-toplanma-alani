@@ -1,7 +1,7 @@
 import { createControls } from "./core/controls.js";
-import { setStamina } from "./core/hud.js";
 import { createStreetScene } from "./scenes/street3d.js";
 import { createStreetEvent } from "./ui/streetEvent.js";
+import { createResultScreen } from "./ui/resultScreen.js";
 
 const STREET_HINT = "WASD: yürü · Fare: bak · V: kamera · Shift: koş · B: çanta · T: telefon · Esc: duraklat";
 const CAMERA_HINT = "V: kamera değiştir · Shift: koş";
@@ -21,25 +21,29 @@ function handleArrival(env, streetScene) {
     if (env.pauseOverlay) env.pauseOverlay.hidden = true;
     streetScene.dispose();
     env.engine.setScene(null);
-    const bagCount = typeof env.getBagCount === "function"
-      ? env.getBagCount()
-      : env.streetHandoff.bagCount;
     const battery = typeof env.getBattery === "function"
       ? env.getBattery()
       : env.streetHandoff.battery;
-    if (streetScene.getEventResults && env.streetHandoff) {
-      env.streetHandoff.events = streetScene.getEventResults();
+    const events = streetScene.getEventResults ? streetScene.getEventResults() : {};
+    if (env.streetHandoff) env.streetHandoff.events = events;
+    if (env.resultScreen) {
+      env.resultScreen.show({
+        items: typeof env.getItems === "function" ? env.getItems() : [],
+        battery,
+        events,
+        smsSent: typeof env.phone.hasSms === "function" ? env.phone.hasSms() : false
+      });
     }
     if (typeof env.disposeStreetEvent === "function") env.disposeStreetEvent();
-    setStamina(null);
-    env.exitDialog.showAssemblyPlaceholder({ bagCount, battery });
   }, 0);
 }
 
 export function beginStreet(env) {
   env.exitDialog.hideTransition();
+  if (env.bag && env.bag.setStreetMode) env.bag.setStreetMode(true);
+  if (env.phone && env.phone.setStreetMode) env.phone.setStreetMode(true);
+  env.resultScreen = createResultScreen(env.gameView);
   env.setHint(CAMERA_HINT);
-  setStamina(1, false);
   env.showMessage(STREET_START_TEXT, { persistent: true });
   env.setPhase("street");
 
@@ -59,7 +63,9 @@ export function beginStreet(env) {
     isPanelOpen: () => streetEvent.isOpen() || env.isAnyPanelOpen(),
     openDecision: (data, onAnswered) => streetEvent.openDecision(data, onAnswered),
     openFeedback: (data, onClose) => streetEvent.openFeedback(data, onClose),
-    setStamina,
+    hasSms: () => env.phone.hasSms(),
+    markSmsFromChoice: () => env.phone.markSmsFromChoice(),
+    markCallFromChoice: () => env.phone.markCallFromChoice(),
     onAssemblyReached: () => handleArrival(env, streetScene)
   });
 

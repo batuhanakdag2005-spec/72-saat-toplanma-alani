@@ -1,3 +1,5 @@
+import { spendBattery } from "../core/battery.js";
+import { PHONE_DECISION } from "../data/streetEventData.js";
 import { applyBatteryFill, phoneStyles as s } from "./phoneStyles.js";
 
 function createEl(tag, styles) {
@@ -21,6 +23,7 @@ function createLabeledCell(tag, styles, icon, label, status) {
   if (status) {
     const statusEl = createEl("span", s.appStatus);
     statusEl.textContent = status;
+    cell.statusEl = statusEl;
     cell.appendChild(statusEl);
   }
   return cell;
@@ -112,7 +115,10 @@ function createPhoneOverlay(costs, onClose) {
   mapNote.textContent = "Harita evde kapalı, sokakta kullanılır.";
   const streetNote = createEl("p", s.noteMuted);
   streetNote.textContent = "SMS ve arama sokakta kullanılabilir.";
-  widget.append(flashlightLine, mapNote, streetNote);
+  const actionText = createEl("p", s.note);
+  const explain = createEl("p", s.noteMuted);
+  explain.hidden = true;
+  widget.append(flashlightLine, mapNote, streetNote, actionText, explain);
   home.append(grid, widget);
 
   const offLayer = createEl("div", s.offLayer);
@@ -130,7 +136,10 @@ function createPhoneOverlay(costs, onClose) {
   body.append(notch, screen);
   overlay.append(title, body);
 
-  return { overlay, chargeText, batteryFill, screen, home, offLayer, closeButton };
+  return {
+    overlay, chargeText, batteryFill, screen, home, offLayer, closeButton,
+    messages, calls, fener, flashlightLine, mapNote, streetNote, actionText, explain
+  };
 }
 
 export function createPhone({
@@ -142,6 +151,10 @@ export function createPhone({
   canOpenPanel
 }) {
   let isPanelOpen = false;
+  let streetMode = false;
+  let smsSent = false;
+  const smsCost = costs && costs.SMS ? costs.SMS : 1;
+  const callCost = costs && costs.CALL ? costs.CALL : 3;
   const panel = createPhoneOverlay(costs, () => closePanel("button"));
   container.appendChild(panel.overlay);
 
@@ -156,6 +169,7 @@ export function createPhone({
     panel.home.style.display = isOff ? "none" : "flex";
     panel.offLayer.style.display = isOff ? "flex" : "none";
     panel.screen.style.backgroundColor = isOff ? "#000000" : "#1c1c1e";
+    if (streetMode && !isOff) panel.calls.disabled = level < callCost;
   }
 
   const unsubscribeBattery =
@@ -191,6 +205,33 @@ export function createPhone({
     }
   }
 
+  function showExplain(lead) {
+    panel.actionText.textContent = lead;
+    panel.explain.textContent = PHONE_DECISION.explanation;
+    panel.explain.hidden = false;
+  }
+
+  function onSms() {
+    if (!streetMode || !(getBattery() > 0)) return;
+    if (smsSent) {
+      panel.actionText.textContent = "Ailene SMS zaten gönderildi.";
+      return;
+    }
+    if (getBattery() < smsCost) return;
+    spendBattery(smsCost);
+    smsSent = true;
+    showExplain("Güvendeyim, toplanma alanına geliyorum.");
+  }
+
+  function onCall() {
+    if (!streetMode || getBattery() < callCost) return;
+    spendBattery(callCost);
+    showExplain("Hatlar yoğun, arama bağlanamadı. (Oyun tasarımı)");
+  }
+
+  panel.messages.addEventListener("click", onSms);
+  panel.calls.addEventListener("click", onCall);
+
   function handleKeyDown(event) {
     if (event.repeat) {
       return;
@@ -221,6 +262,28 @@ export function createPhone({
 
   return {
     isOpen: () => isPanelOpen,
-    dispose
+    dispose,
+    hasSms: () => smsSent,
+    setStreetMode(on) {
+      streetMode = Boolean(on);
+      if (!streetMode) return;
+      panel.screen.style.overflowY = "auto";
+      panel.fener.statusEl.textContent = "Kapalı";
+      panel.flashlightLine.textContent = "Fener sokakta kapalı.";
+      panel.mapNote.textContent = "Harita bu sürümde kapalı.";
+      panel.streetNote.textContent = "";
+      panel.messages.disabled = false;
+      if (panel.messages.statusEl) panel.messages.statusEl.textContent = "";
+      renderBattery(typeof getBattery === "function" ? getBattery() : 0);
+    },
+    markSmsFromChoice() {
+      if (typeof getBattery === "function" && getBattery() >= smsCost) spendBattery(smsCost);
+      smsSent = true;
+      showExplain("Güvendeyim, toplanma alanına geliyorum.");
+    },
+    markCallFromChoice() {
+      if (typeof getBattery === "function" && getBattery() >= callCost) spendBattery(callCost);
+      showExplain("Hatlar yoğun, arama bağlanamadı. (Oyun tasarımı)");
+    }
   };
 }
