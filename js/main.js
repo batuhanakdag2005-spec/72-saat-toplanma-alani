@@ -1,13 +1,14 @@
+import { isMuted, setPaused as setAudioPaused, setPhase as setAudioPhase, toggleMute } from "./core/audio.js?v=5";
 import { BATTERY_COSTS, getBattery, onBatteryChange, spendBattery } from "./core/battery.js?v=4";
 import { initI18n, onLangChange, t } from "./core/i18n.js?v=4";
 import { clearMessage, initHud, setHint, showMessage } from "./core/hud.js?v=4";
 import { createEngine } from "./core/engine.js?v=4";
 import { createControls } from "./core/controls.js?v=4";
 import { createHouseScene } from "./scenes/house3d.js?v=4";
-import { createBag } from "./ui/bag.js?v=4";
+import { createBag } from "./ui/bag.js?v=5";
 import { createPhone } from "./ui/phone.js?v=4";
 import { createExitDialog } from "./ui/exitDialog.js?v=4";
-import { beginStreet } from "./streetPhase.js?v=4";
+import { beginStreet } from "./streetPhase.js?v=5";
 
 const LEAVING_CARD_MS = 1500;
 let isGameStarted = false;
@@ -33,6 +34,8 @@ function startGame() {
   startScreen.hidden = true;
   gameView.hidden = false;
   document.body.classList.add("in-game");
+  setAudioPhase("house");
+  setAudioPaused(false);
 
   function houseHint() {
     return t(
@@ -225,8 +228,14 @@ function startGame() {
     isWalkable: houseScene.isWalkable,
     isUiPanelOpen: isAnyPanelOpen,
     onFirstLock: handleFirstLock,
-    onPause: engine.stop,
-    onResume: engine.start
+    onPause: () => {
+      engine.stop();
+      setAudioPaused(true);
+    },
+    onResume: () => {
+      engine.start();
+      setAudioPaused(false);
+    }
   });
 
   engine.setScene(houseScene, controls.update);
@@ -239,9 +248,32 @@ function startGame() {
   });
 }
 
+function renderMuteButton() {
+  const button = document.getElementById("mute-button");
+  if (!button) return;
+  const soundOn = !isMuted();
+  button.textContent = soundOn ? "🔊" : "🔇";
+  button.setAttribute("aria-pressed", soundOn ? "false" : "true");
+  const label = t("Sound On / Mute", "Ses Açık / Sessize Al");
+  button.setAttribute("aria-label", label);
+  button.title = label;
+}
+
+function initMuteButton() {
+  const button = document.getElementById("mute-button");
+  if (!button) return;
+  button.addEventListener("click", () => {
+    toggleMute();
+    renderMuteButton();
+  });
+  onLangChange(renderMuteButton);
+  renderMuteButton();
+}
+
 function init() {
   initI18n();
   initHud();
+  initMuteButton();
 
   const startButton = document.getElementById("start-button");
   if (startButton) {

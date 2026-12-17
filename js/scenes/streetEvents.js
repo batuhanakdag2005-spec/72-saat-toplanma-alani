@@ -1,3 +1,4 @@
+import { playTremor } from "../core/audio.js?v=5";
 import { onLangChange, pick } from "../core/i18n.js?v=4";
 import { AFTERSHOCK, DEBRIS, NEIGHBOUR_DECISION, PARK_MESSAGE } from "../data/streetEventData.js?v=4";
 import { createStreetExtras, inJunction, inYard } from "./streetEventsExtra.js?v=4";
@@ -116,6 +117,7 @@ export function createStreetEvents(player, context, people) {
     if (neighbourPhase === "wait" && !context.isPanelOpen() && (dist < 14 || nearPark)) {
       neighbourPhase = "tremor";
       neighbourTimer = 0;
+      playTremor(1.2);
     }
     if (neighbourPhase === "tremor") {
       neighbourTimer += dt;
@@ -195,6 +197,7 @@ export function createStreetEvents(player, context, people) {
         held = 0;
         context.showMessage(pick(AFTERSHOCK.prompt), { persistent: true });
         context.setHint(pick(AFTERSHOCK.hint));
+        playTremor(AFTERSHOCK.duration);
       }
       if (phase === "shake") {
         timer += dt;

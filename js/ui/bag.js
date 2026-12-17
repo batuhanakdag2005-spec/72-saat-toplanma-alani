@@ -1,3 +1,4 @@
+import { playPickup } from "../core/audio.js?v=5";
 import { onLangChange, pick, t } from "../core/i18n.js?v=4";
 
 const MAX_BAG_SIZE = 10;
@@ -221,6 +222,7 @@ export function createBag({ container, topBar, onRemoved, onPanelOpenChange, can
     bag.push(item);
     renderBag();
     showFeedback("item", item);
+    playPickup();
     return "added";
   }
 

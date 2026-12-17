@@ -1,3 +1,4 @@
+import { playDecision } from "../core/audio.js?v=5";
 import { onLangChange, pick, t } from "../core/i18n.js?v=4";
 
 function createEl(tag, className, text) {
@@ -98,6 +99,7 @@ export function createStreetEvent({ container, onPanelOpenChange }) {
     openShell();
     view = { kind: "feedback", data, onClose };
     render(true);
+    playDecision(Boolean(data && data.correct));
   }
 
   return {
