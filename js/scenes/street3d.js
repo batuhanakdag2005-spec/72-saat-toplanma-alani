@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { START_LOOK_AT, START_POSITION, inRect, isInsideAssemblyZone, isWalkable } from "./streetLayout.js";
-import { addStreetLights } from "./streetLighting.js";
+import { addStreetLights } from "./streetLighting.js?v=3";
 import { addRoads } from "./streetRoads.js";
 import { addBuildings } from "./streetBuildings.js";
 import { addProps } from "./streetProps.js";
@@ -87,8 +87,9 @@ function createSpawner(scene, trackGeometry, trackMaterial) {
 
 export function createStreetScene(context) {
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x9cc3e8);
-  scene.fog = new THREE.Fog(0xc9d8e6, 90, 260);
+  const lighting = addStreetLights(scene);
+  scene.background = lighting.skyColor.clone();
+  scene.fog = new THREE.Fog(lighting.fogColor, 90, 260);
 
   const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 320);
   camera.position.set(START_POSITION.x, START_POSITION.y, START_POSITION.z);
@@ -96,7 +97,6 @@ export function createStreetScene(context) {
 
   const geometries = new Set();
   const materials = new Set();
-  const lights = addStreetLights(scene);
   const spawn = createSpawner(scene, (geo) => geometries.add(geo), (mat) => materials.add(mat));
   addRoads(spawn);
   addBuildings(spawn);
@@ -128,6 +128,9 @@ export function createStreetScene(context) {
   window.addEventListener("keydown", onKeyV);
 
   function update(dt) {
+    lighting.update(dt);
+    if (scene.background && scene.background.isColor) scene.background.copy(lighting.skyColor);
+    if (scene.fog) scene.fog.color.copy(lighting.fogColor);
     spawn.update(dt);
     events.update(dt);
     atmosphere.update(dt, {
@@ -163,7 +166,10 @@ export function createStreetScene(context) {
     atmosphere.dispose();
     avatar.dispose();
     events.dispose();
-    for (const light of lights) scene.remove(light);
+    for (const light of lighting.lights) {
+      scene.remove(light);
+      light.dispose();
+    }
     scene.traverse((obj) => {
       if (obj.isInstancedMesh || obj.isMesh) {
         if (obj.geometry && !geometries.has(obj.geometry)) obj.geometry.dispose();
