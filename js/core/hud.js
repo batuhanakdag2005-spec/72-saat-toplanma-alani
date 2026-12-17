@@ -1,4 +1,5 @@
-import { onBatteryChange } from "./battery.js";
+import { onBatteryChange } from "./battery.js?v=4";
+import { onLangChange, t } from "./i18n.js?v=4";
 
 const MESSAGE_DURATION_MS = 3000;
 
@@ -8,14 +9,17 @@ let hintEl = null;
 let messageEl = null;
 let messageTimerId = null;
 let unsubscribeBattery = null;
+let stopLang = null;
+let lastBattery = 15;
 
 function renderBattery(value) {
+  if (typeof value === "number") lastBattery = value;
   if (!batteryTextEl || !batteryFillEl) {
     return;
   }
 
-  batteryTextEl.textContent = "Şarj: %" + value;
-  batteryFillEl.style.width = value + "%";
+  batteryTextEl.textContent = t("Charge: " + lastBattery + "%", "Şarj: %" + lastBattery);
+  batteryFillEl.style.width = lastBattery + "%";
 }
 
 export function initHud() {
@@ -28,6 +32,8 @@ export function initHud() {
     unsubscribeBattery();
   }
   unsubscribeBattery = onBatteryChange(renderBattery);
+  if (stopLang) stopLang();
+  stopLang = onLangChange(() => renderBattery(lastBattery));
 }
 
 export function setHint(text) {

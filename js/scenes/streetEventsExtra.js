@@ -1,3 +1,4 @@
+import { pick, t, onLangChange } from "../core/i18n.js?v=4";
 import {
   CROWD_MESSAGE,
   PHONE_LEAD,
@@ -6,7 +7,7 @@ import {
   ELDER_FOLLOW,
   ELDER_ARRIVE,
   ELDER_DECISION
-} from "../data/streetEventData.js";
+} from "../data/streetEventData.js?v=4";
 import {
   SEGMENTS,
   YARD,
@@ -17,7 +18,7 @@ import {
   isInsideAssemblyZone,
   inRect,
   toWorld
-} from "./streetLayout.js";
+} from "./streetLayout.js?v=4";
 
 function findElder() {
   const seg = SEGMENTS[16];
@@ -56,6 +57,11 @@ export function createStreetExtras(player, context, people) {
   let phoneOpen = false;
   let crowdAge = -1;
 
+  function baseHint() {
+    const hint = context.streetHint;
+    return typeof hint === "function" ? hint() : hint;
+  }
+
   function onKeyE(event) {
     if (event.code !== "KeyE" || event.repeat || phoneOpen) return;
     if (context.isPanelOpen()) return;
@@ -80,9 +86,9 @@ export function createStreetExtras(player, context, people) {
       const helped = id === "A";
       results.escort = helped ? "helped" : "declined";
       mode = helped ? "follow" : "leave";
-      if (helped) context.showMessage(ELDER_FOLLOW);
+      if (helped) context.showMessage(pick(ELDER_FOLLOW));
       context.openFeedback({ correct, explanation: ELDER_DECISION.explanation }, () => {
-        context.setHint(context.streetHint);
+        context.setHint(baseHint());
       });
     });
   }
@@ -92,6 +98,15 @@ export function createStreetExtras(player, context, people) {
     if (info.travel - lastMark < 15) return false;
     return farFrom(points, info.x, info.z, 15);
   }
+
+  function showElderPrompt() {
+    context.showMessage(pick(ELDER_PROMPT), { persistent: true });
+    context.setHint(baseHint() + " · " + t("E: talk", "E: konuş"));
+  }
+
+  const stopLang = onLangChange(() => {
+    if (prompted) showElderPrompt();
+  });
 
   return {
     update(dt, info) {
@@ -113,7 +128,7 @@ export function createStreetExtras(player, context, people) {
           results.crowd = "seen";
           lastMark = info.travel;
           crowdAge = 0;
-          context.showMessage(CROWD_MESSAGE);
+          context.showMessage(pick(CROWD_MESSAGE));
         }
       }
       const quiet = crowdAge < 0 || crowdAge >= 3;
@@ -123,18 +138,13 @@ export function createStreetExtras(player, context, people) {
           results.phone = "B";
         } else {
           phoneOpen = true;
-          context.showMessage(PHONE_LEAD);
+          context.showMessage(pick(PHONE_LEAD));
           const battery = typeof context.getBattery === "function" ? context.getBattery() : 15;
-          const data = {
-            situation: PHONE_DECISION.situation.replace("%15", "%" + battery),
-            options: PHONE_DECISION.options,
-            explanation: PHONE_DECISION.explanation
-          };
-          context.openDecision(data, (id, correct) => {
+          context.openDecision({ ...PHONE_DECISION, battery }, (id, correct) => {
             results.phone = id;
             if (id === "B" && typeof context.markSmsFromChoice === "function") context.markSmsFromChoice();
             else if ((id === "A" || id === "C") && typeof context.markCallFromChoice === "function") context.markCallFromChoice();
-            context.openFeedback({ correct, explanation: data.explanation }, () => {
+            context.openFeedback({ correct, explanation: PHONE_DECISION.explanation }, () => {
               phoneOpen = false;
               lastMark = info.travel;
             });
@@ -142,7 +152,7 @@ export function createStreetExtras(player, context, people) {
         }
       }
       const dist = Math.hypot(x - elder.x, z - elder.z);
-      const ready = results.crowd && results.phone && !phoneOpen && !info.panel && !info.shock && !info.neighbour && info.travel >= 180;
+      const ready = !phoneOpen && !info.panel && !info.shock && !info.neighbour;
       if (!results.escort && ready && forwardOf(elder, x, z) > 15) {
         results.escort = "passed";
         mode = "leave";
@@ -150,30 +160,29 @@ export function createStreetExtras(player, context, people) {
         if (prompted) {
           prompted = false;
           context.showMessage("");
-          context.setHint(context.streetHint);
+          context.setHint(baseHint());
         }
       }
-      const inRange = ready && !results.escort && dist < 4;
+      const inRange = ready && !results.escort && dist < 5;
       syncKey(inRange);
       if (inRange && !prompted) {
         prompted = true;
-        context.showMessage(ELDER_PROMPT, { persistent: true });
-        context.setHint(context.streetHint + " · E: konuş");
+        showElderPrompt();
       } else if (!inRange && prompted && dist > 8) {
         prompted = false;
         context.showMessage("");
-        context.setHint(context.streetHint);
+        context.setHint(baseHint());
       }
       if (!results.escortArrived && mode === "follow" && info.play && isInsideAssemblyZone(x, z)) {
-        const at = people.elderPos();
-        if (Math.hypot(x - at.x, z - at.z) < 20) {
-          results.escortArrived = true;
-          context.showMessage(ELDER_ARRIVE);
-        }
+        results.escortArrived = true;
+        context.showMessage(pick(ELDER_ARRIVE));
       }
     },
     blocksMessages() {
       return crowdAge >= 0 && crowdAge < 3;
+    },
+    isPrompting() {
+      return prompted;
     },
     peopleState() {
       return { mode, isWalkable };
@@ -183,6 +192,7 @@ export function createStreetExtras(player, context, people) {
     },
     dispose() {
       syncKey(false);
+      stopLang();
     }
   };
 }

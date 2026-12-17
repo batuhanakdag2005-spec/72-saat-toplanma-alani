@@ -1,17 +1,17 @@
 import * as THREE from "three";
-import { START_LOOK_AT, START_POSITION, inRect, isInsideAssemblyZone, isWalkable } from "./streetLayout.js";
-import { addStreetLights } from "./streetLighting.js?v=3";
-import { addRoads } from "./streetRoads.js";
-import { addBuildings } from "./streetBuildings.js";
-import { addProps } from "./streetProps.js";
-import { addQuake, createBlink } from "./streetQuake.js";
-import { addDamage } from "./streetDamage.js";
-import { createStreetPeople } from "./streetPeople.js";
-import { createStreetEvents } from "./streetEvents.js";
-import { createStreetAtmosphere } from "./streetAtmosphere.js";
-import { createStreetPlayer } from "./streetPlayer.js";
-import { placeFollowCamera } from "../core/followCamera.js";
-import { createMinimap } from "../ui/minimap.js?v=3";
+import { START_LOOK_AT, START_POSITION, inRect, isInsideAssemblyZone, isWalkable } from "./streetLayout.js?v=4";
+import { addStreetLights } from "./streetLighting.js?v=4";
+import { addRoads } from "./streetRoads.js?v=4";
+import { addBuildings } from "./streetBuildings.js?v=4";
+import { addProps } from "./streetProps.js?v=4";
+import { addQuake, createBlink } from "./streetQuake.js?v=4";
+import { addDamage } from "./streetDamage.js?v=4";
+import { createStreetPeople } from "./streetPeople.js?v=4";
+import { createStreetEvents } from "./streetEvents.js?v=4";
+import { createStreetAtmosphere } from "./streetAtmosphere.js?v=4";
+import { createStreetPlayer } from "./streetPlayer.js?v=4";
+import { placeFollowCamera } from "../core/followCamera.js?v=4";
+import { createMinimap } from "../ui/minimap.js?v=4";
 
 function createSpawner(scene, trackGeometry, trackMaterial) {
   const box = new THREE.BoxGeometry(1, 1, 1);
@@ -153,6 +153,8 @@ export function createStreetScene(context) {
     if (fired) return;
     if (typeof context.isPlayActive === "function" && !context.isPlayActive()) return;
     if (!isInsideAssemblyZone(avatar.player.x, avatar.player.z)) return;
+    if (events.blocksAssembly()) return;
+    if (typeof context.isPanelOpen === "function" && context.isPanelOpen()) return;
     fired = true;
     if (typeof context.onAssemblyReached === "function") context.onAssemblyReached();
   }
@@ -201,6 +203,8 @@ export function createStreetScene(context) {
     moveSpeed: (forward, shift) => avatar.moveSpeed(
       forward, shift, events.isCrouching() || atmosphere.isCrouching(), events.blocksWalking()
     ),
-    getEventResults: () => events.getResults()
+    getEventResults: () => events.getResults(),
+    blocksAssembly: () => events.blocksAssembly() ||
+      (typeof context.isPanelOpen === "function" && context.isPanelOpen())
   };
 }

@@ -7,7 +7,7 @@ import {
   JUNCTIONS,
   LAYOUT_SCALE,
   toWorld
-} from "./streetLayout.js";
+} from "./streetLayout.js?v=4";
 
 const WINDOW = 0x8ea4b4;
 const WINDOW_DARK = 0x243038;

@@ -11,7 +11,7 @@ import {
   OBSTACLE_A,
   OBSTACLE_B,
   toWorld
-} from "./streetLayout.js";
+} from "./streetLayout.js?v=4";
 
 const CHIPS = [0xb7a48a, 0x8a8078, 0xc4b49a];
 

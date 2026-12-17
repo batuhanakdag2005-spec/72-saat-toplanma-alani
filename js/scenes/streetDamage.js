@@ -5,7 +5,7 @@ import {
   DAMAGE_PILES,
   BLOCKS,
   toWorld
-} from "./streetLayout.js";
+} from "./streetLayout.js?v=4";
 
 function spot(index, along, lateral) {
   const seg = SEGMENTS[index];

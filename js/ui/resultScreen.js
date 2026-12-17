@@ -1,5 +1,6 @@
-import { HOUSE_ITEMS } from "../data/houseData.js";
-import { AFTERSHOCK, NEIGHBOUR_DECISION, PHONE_DECISION } from "../data/streetEventData.js";
+import { HOUSE_ITEMS } from "../data/houseData.js?v=4";
+import { AFTERSHOCK, NEIGHBOUR_DECISION, PHONE_DECISION } from "../data/streetEventData.js?v=4";
+import { onLangChange, pick, t } from "../core/i18n.js?v=4";
 
 const ASSEMBLY_URL = "https://www.turkiye.gov.tr/afet-ve-acil-durum-yonetimi-acil-toplanma-alani-sorgulama";
 
@@ -8,6 +9,10 @@ function el(tag, text, className) {
   if (className) node.className = className;
   if (text) node.textContent = text;
   return node;
+}
+
+function elderHelped(events) {
+  return Boolean(events.escortArrived || events.escort === "helped");
 }
 
 function scoreOf(items, battery, events, smsSent) {
@@ -19,9 +24,9 @@ function scoreOf(items, battery, events, smsSent) {
 }
 
 function tierText(total) {
-  if (total >= 80) return "Hazırlıklı tamamladın";
-  if (total >= 50) return "Temel hazırlık tamam";
-  return "Eksikleri tamamlayıp tekrar dene";
+  if (total >= 80) return t("You finished well prepared", "Hazırlıklı tamamladın");
+  if (total >= 50) return t("The basic preparation is done", "Temel hazırlık tamam");
+  return t("Fill in the gaps and try again", "Eksikleri tamamlayıp tekrar dene");
 }
 
 function toneClass(total) {
@@ -31,15 +36,22 @@ function toneClass(total) {
 }
 
 function aftershockLine(value) {
-  if (value === "crouched") return "Çömeldin (✓)";
-  if (value === "standing") return "Ayakta kaldın (✕)";
-  return "Karşılaşılmadı";
+  if (value === "crouched") return t("You crouched (✓)", "Çömeldin (✓)");
+  if (value === "standing") return t("You stayed standing (✕)", "Ayakta kaldın (✕)");
+  return t("Not encountered", "Karşılaşılmadı");
 }
 
 function elderLine(events) {
-  if (events.escortArrived) return "Toplanma alanına kadar eşlik ettin";
-  if (events.escort === "declined" || events.escort === "passed") return "Yardım etmedin";
-  return "Karşılaşılmadı";
+  if (elderHelped(events)) return t("You escorted them to the assembly area", "Toplanma alanına kadar eşlik ettin");
+  if (events.escort === "declined" || events.escort === "passed") return t("You did not help", "Yardım etmedin");
+  return t("Not encountered", "Karşılaşılmadı");
+}
+
+function brandLine() {
+  return t(
+    "72 Hours: Assembly Area (72 Saat: Toplanma Alanı)",
+    "72 Saat: Toplanma Alanı"
+  );
 }
 
 function shockTone(value) {
@@ -49,7 +61,7 @@ function shockTone(value) {
 }
 
 function elderTone(events) {
-  if (events.escortArrived) return "is-good";
+  if (elderHelped(events)) return "is-good";
   if (events.escort === "declined" || events.escort === "passed") return "is-bad";
   return "is-muted";
 }
@@ -93,7 +105,12 @@ export function createResultScreen(container) {
   overlay.appendChild(card);
   container.appendChild(overlay);
 
-  function showScore(summary) {
+  let lastSummary = null;
+  let view = "arrive";
+
+  function showScore(summary, shouldFocus) {
+    view = "score";
+    lastSummary = summary;
     const items = summary.items || [];
     const battery = typeof summary.battery === "number" ? summary.battery : 0;
     const events = summary.events || {};
@@ -102,6 +119,7 @@ export function createResultScreen(container) {
     card.className = "result-card";
     card.replaceChildren();
 
+    const brand = el("p", brandLine(), "result-brand");
     const title = el("h2", tierText(points.total), "result-heading");
     title.id = "result-title";
     const score = el("p", points.total + " / 100", "result-score-badge " + tone);
@@ -110,72 +128,93 @@ export function createResultScreen(container) {
 
     const rows = el("div", "", "result-rows");
     [
-      ["Doğru eşyalar", points.correct, 40],
-      ["Yol kararları", points.road, 30],
-      ["Aileye SMS", points.sms, 20],
-      ["Kalan şarj", points.charge, 10]
+      [t("Correct items", "Doğru eşyalar"), points.correct, 40],
+      [t("Route decisions", "Yol kararları"), points.road, 30],
+      [t("SMS to family", "Aileye SMS"), points.sms, 20],
+      [t("Battery left", "Kalan şarj"), points.charge, 10]
     ].forEach((row) => {
       rows.appendChild(categoryRow(row[0], row[1], row[2]));
     });
 
     const grid = el("div", "", "result-grid");
     grid.append(
-      statusPill("Artçı sarsıntı", aftershockLine(events.aftershock), shockTone(events.aftershock)),
-      statusPill("Yaşlı komşu", elderLine(events), elderTone(events))
+      statusPill(t("Aftershock", "Artçı sarsıntı"), aftershockLine(events.aftershock), shockTone(events.aftershock)),
+      statusPill(t("Elderly neighbor", "Yaşlı komşu"), elderLine(events), elderTone(events))
     );
 
     const missingSection = el("section", "", "result-section");
-    missingSection.appendChild(el("h3", "Alınmayan doğru eşyalar"));
+    missingSection.appendChild(el("h3", t("Correct items you did not take", "Alınmayan doğru eşyalar")));
     const have = new Set(items.filter((item) => item.isCorrect).map((item) => item.id));
     const missing = HOUSE_ITEMS.filter((item) => item.isCorrect && !have.has(item.id));
     if (missing.length === 0) {
-      missingSection.appendChild(el("p", "Tüm doğru eşyaları aldın."));
+      missingSection.appendChild(el("p", t("You took every correct item.", "Tüm doğru eşyaları aldın.")));
     } else {
       missing.forEach((item) => {
-        missingSection.appendChild(itemCard(item.name, item.feedback));
+        missingSection.appendChild(itemCard(pick(item.name), pick(item.feedback)));
       });
     }
 
     const decisions = el("section", "", "result-section");
-    decisions.appendChild(el("h3", "Karar açıklamaları"));
+    decisions.appendChild(el("h3", t("Decision explanations", "Karar açıklamaları")));
     decisions.append(
-      itemCard("Karar 2", PHONE_DECISION.explanation),
-      itemCard("Karar 3", NEIGHBOUR_DECISION.explanation),
-      itemCard("Artçı sarsıntı", AFTERSHOCK.explanation)
+      itemCard(t("Decision 2", "Karar 2"), pick(PHONE_DECISION.explanation)),
+      itemCard(t("Decision 3", "Karar 3"), pick(NEIGHBOUR_DECISION.explanation)),
+      itemCard(t("Aftershock", "Artçı sarsıntı"), pick(AFTERSHOCK.explanation))
     );
 
-    const link = el("a", "e-Devlet: Afet ve Acil Durum Toplanma Alanı Sorgulama", "result-link-btn");
+    const link = el("a", t(
+      "e-Devlet: Disaster and Emergency Assembly Area Inquiry",
+      "e-Devlet: Afet ve Acil Durum Toplanma Alanı Sorgulama"
+    ), "result-link-btn");
     link.href = ASSEMBLY_URL;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
-    const note = el("p", "Not: Puanlama ve pil kuralları oyun tasarımıdır; hazırlık bilgileri AFAD kaynaklıdır.", "result-note");
-    const again = el("button", "Tekrar oyna", "start-button");
+    const note = el("p", t(
+      "Note: The score and battery rules are game design; the preparedness information comes from AFAD.",
+      "Not: Puanlama ve pil kuralları oyun tasarımıdır; hazırlık bilgileri AFAD kaynaklıdır."
+    ), "result-note");
+    const again = el("button", t("Play again", "Tekrar oyna"), "start-button");
     again.type = "button";
     again.addEventListener("click", () => window.location.reload());
 
-    card.append(hero, rows, grid, missingSection, decisions, link, note, again);
-    title.tabIndex = -1;
-    title.focus();
+    card.append(brand, hero, rows, grid, missingSection, decisions, link, note, again);
+    if (shouldFocus !== false) {
+      title.tabIndex = -1;
+      title.focus();
+    }
   }
 
-  function show(summary) {
+  function show(summary, shouldFocus) {
+    view = "arrive";
+    lastSummary = summary;
     card.className = "result-card result-reunion";
     card.replaceChildren();
-    const badge = el("p", "GÜVENLİ ALAN", "result-badge");
-    const title = el("h2", "Toplanma Alanına Ulaştın", "result-heading");
+    const brand = el("p", brandLine(), "result-brand");
+    const badge = el("p", t("SAFE AREA", "GÜVENLİ ALAN"), "result-badge");
+    const title = el("h2", t("You Reached the Assembly Area", "Toplanma Alanına Ulaştın"), "result-heading");
     title.id = "result-title";
     const highlight = el("div", "", "result-highlight");
-    highlight.appendChild(el("p", "Ailene kavuştun."));
-    if (summary.events && summary.events.escortArrived) {
-      highlight.appendChild(el("p", "Yaşlı komşun da güvenle toplanma alanına ulaştı."));
+    highlight.appendChild(el("p", t("You reunited with your family.", "Ailene kavuştun.")));
+    const events = summary && summary.events ? summary.events : {};
+    if (elderHelped(events)) {
+      highlight.appendChild(el("p", t(
+        "Your elderly neighbor also reached the assembly area safely.",
+        "Yaşlı komşun da güvenle toplanma alanına ulaştı."
+      )));
     }
-    const next = el("button", "Sonucu gör", "start-button");
+    const next = el("button", t("See the result", "Sonucu gör"), "start-button");
     next.type = "button";
     next.addEventListener("click", () => showScore(summary));
-    card.append(badge, title, highlight, next);
+    card.append(brand, badge, title, highlight, next);
     overlay.hidden = false;
-    next.focus();
+    if (shouldFocus !== false) next.focus();
   }
+
+  onLangChange(() => {
+    if (overlay.hidden || !lastSummary) return;
+    if (view === "score") showScore(lastSummary, false);
+    else show(lastSummary, false);
+  });
 
   return { show };
 }

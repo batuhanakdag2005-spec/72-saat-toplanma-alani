@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { toWorld } from "./streetPaths.js";
+import { toWorld } from "./streetPaths.js?v=4";
 
 const COUNT = 53;
 const SKIN = [0xc68642, 0x8d5524, 0xe0ac69, 0x6b3a2a, 0xa86b45];

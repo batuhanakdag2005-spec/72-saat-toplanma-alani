@@ -14,7 +14,7 @@ import {
   LAYOUT_SCALE,
   NEIGHBOUR,
   toWorld
-} from "./streetLayout.js";
+} from "./streetLayout.js?v=4";
 
 function addLamp(spawn, lamp) {
   spawn.add("cyl", 0x5c5c5c, lamp.x, 2.4, lamp.z, 0, 0.16, 4.8, 0.16);

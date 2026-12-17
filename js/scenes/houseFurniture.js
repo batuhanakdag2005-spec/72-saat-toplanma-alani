@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { FURNITURE_FOOTPRINTS } from "./houseLayout.js";
+import { FURNITURE_FOOTPRINTS } from "./houseLayout.js?v=4";
 
 const MATTRESS = 0xd9d3c7;
 const HEADBOARD = 0x4a3728;
