@@ -1,7 +1,8 @@
+import { setPaused as setAudioPaused, setPhase as setAudioPhase } from "./core/audio.js?v=5";
 import { onLangChange, t } from "./core/i18n.js?v=4";
 import { createControls } from "./core/controls.js?v=4";
-import { createStreetScene } from "./scenes/street3d.js?v=4";
-import { createStreetEvent } from "./ui/streetEvent.js?v=4";
+import { createStreetScene } from "./scenes/street3d.js?v=5";
+import { createStreetEvent } from "./ui/streetEvent.js?v=5";
 import { createResultScreen } from "./ui/resultScreen.js?v=4";
 
 function streetHintText() {
@@ -49,6 +50,8 @@ function handleArrival(env, streetScene) {
         smsSent: typeof env.phone.hasSms === "function" ? env.phone.hasSms() : false
       });
     }
+    setAudioPaused(false);
+    setAudioPhase("result");
     if (typeof env.disposeStreetEvent === "function") env.disposeStreetEvent();
   }, 0);
 }
@@ -61,6 +64,8 @@ export function beginStreet(env) {
   env.setHint(cameraHintText());
   env.showMessage(streetStartText(), { persistent: true });
   env.setPhase("street");
+  setAudioPhase("street");
+  setAudioPaused(false);
 
   const streetEvent = createStreetEvent({
     container: env.gameView,
@@ -100,8 +105,14 @@ export function beginStreet(env) {
       env.setHint(streetHintText());
       env.handleFirstLock();
     },
-    onPause: env.engine.stop,
-    onResume: env.engine.start
+    onPause: () => {
+      env.engine.stop();
+      setAudioPaused(true);
+    },
+    onResume: () => {
+      env.engine.start();
+      setAudioPaused(false);
+    }
   });
 
   env.setControls(controls);

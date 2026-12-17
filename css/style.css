@@ -191,6 +191,35 @@ body {
   user-select: none;
 }
 
+.top-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.mute-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.65rem;
+  height: 2.65rem;
+  padding: 0;
+  font-size: 1.05rem;
+  line-height: 1;
+  color: #f8fafc;
+  background-color: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(226, 232, 240, 0.22);
+  border-radius: 999px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(12px);
+  cursor: pointer;
+}
+
+.mute-button:hover {
+  border-color: rgba(103, 232, 249, 0.55);
+  background-color: rgba(15, 23, 42, 0.88);
+}
+
 .result-brand {
   margin: 0 0 0.75rem;
   text-align: center;
