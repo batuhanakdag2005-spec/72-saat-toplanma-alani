@@ -1,8 +1,8 @@
-import { setPaused as setAudioPaused, setPhase as setAudioPhase } from "./core/audio.js?v=5";
+import { setPaused as setAudioPaused, setPhase as setAudioPhase } from "./core/audio.js?v=6";
 import { onLangChange, t } from "./core/i18n.js?v=4";
 import { createControls } from "./core/controls.js?v=4";
-import { createStreetScene } from "./scenes/street3d.js?v=5";
-import { createStreetEvent } from "./ui/streetEvent.js?v=5";
+import { createStreetScene } from "./scenes/street3d.js?v=6";
+import { createStreetEvent } from "./ui/streetEvent.js?v=6";
 import { createResultScreen } from "./ui/resultScreen.js?v=4";
 
 function streetHintText() {

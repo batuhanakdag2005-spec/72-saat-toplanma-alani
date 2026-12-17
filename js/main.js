@@ -1,14 +1,14 @@
-import { isMuted, setPaused as setAudioPaused, setPhase as setAudioPhase, toggleMute } from "./core/audio.js?v=5";
+import { isMuted, setPaused as setAudioPaused, setPhase as setAudioPhase, toggleMute } from "./core/audio.js?v=6";
 import { BATTERY_COSTS, getBattery, onBatteryChange, spendBattery } from "./core/battery.js?v=4";
 import { initI18n, onLangChange, t } from "./core/i18n.js?v=4";
 import { clearMessage, initHud, setHint, showMessage } from "./core/hud.js?v=4";
 import { createEngine } from "./core/engine.js?v=4";
 import { createControls } from "./core/controls.js?v=4";
 import { createHouseScene } from "./scenes/house3d.js?v=4";
-import { createBag } from "./ui/bag.js?v=5";
+import { createBag } from "./ui/bag.js?v=6";
 import { createPhone } from "./ui/phone.js?v=4";
 import { createExitDialog } from "./ui/exitDialog.js?v=4";
-import { beginStreet } from "./streetPhase.js?v=5";
+import { beginStreet } from "./streetPhase.js?v=6";
 
 const LEAVING_CARD_MS = 1500;
 let isGameStarted = false;

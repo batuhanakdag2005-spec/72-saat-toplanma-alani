@@ -1,4 +1,4 @@
-import { playTremor } from "../core/audio.js?v=5";
+import { playTremor } from "../core/audio.js?v=6";
 import { onLangChange, pick } from "../core/i18n.js?v=4";
 import { AFTERSHOCK, DEBRIS, NEIGHBOUR_DECISION, PARK_MESSAGE } from "../data/streetEventData.js?v=4";
 import { createStreetExtras, inJunction, inYard } from "./streetEventsExtra.js?v=4";

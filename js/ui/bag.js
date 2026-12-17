@@ -1,4 +1,4 @@
-import { playPickup } from "../core/audio.js?v=5";
+import { playPickup } from "../core/audio.js?v=6";
 import { onLangChange, pick, t } from "../core/i18n.js?v=4";
 
 const MAX_BAG_SIZE = 10;
