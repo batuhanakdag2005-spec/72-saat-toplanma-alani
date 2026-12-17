@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { START_LOOK_AT, START_POSITION, inRect, isInsideAssemblyZone, isWalkable } from "./streetLayout.js";
-import { addStreetLights } from "./streetLighting.js";
+import { addStreetLights } from "./streetLighting.js?v=3";
 import { addRoads } from "./streetRoads.js";
 import { addBuildings } from "./streetBuildings.js";
 import { addProps } from "./streetProps.js";
@@ -11,6 +11,7 @@ import { createStreetEvents } from "./streetEvents.js";
 import { createStreetAtmosphere } from "./streetAtmosphere.js";
 import { createStreetPlayer } from "./streetPlayer.js";
 import { placeFollowCamera } from "../core/followCamera.js";
+import { createMinimap } from "../ui/minimap.js?v=3";
 
 function createSpawner(scene, trackGeometry, trackMaterial) {
   const box = new THREE.BoxGeometry(1, 1, 1);
@@ -86,8 +87,9 @@ function createSpawner(scene, trackGeometry, trackMaterial) {
 
 export function createStreetScene(context) {
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x9cc3e8);
-  scene.fog = new THREE.Fog(0xc9d8e6, 90, 260);
+  const lighting = addStreetLights(scene);
+  scene.background = lighting.skyColor.clone();
+  scene.fog = new THREE.Fog(lighting.fogColor, 90, 260);
 
   const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 320);
   camera.position.set(START_POSITION.x, START_POSITION.y, START_POSITION.z);
@@ -95,7 +97,6 @@ export function createStreetScene(context) {
 
   const geometries = new Set();
   const materials = new Set();
-  const lights = addStreetLights(scene);
   const spawn = createSpawner(scene, (geo) => geometries.add(geo), (mat) => materials.add(mat));
   addRoads(spawn);
   addBuildings(spawn);
@@ -115,6 +116,8 @@ export function createStreetScene(context) {
   const events = createStreetEvents(avatar.player, context, people);
   const atmosphere = createStreetAtmosphere(scene, context);
   const camDist = { value: 3.53 };
+  const gameView = document.getElementById("game-view");
+  const minimap = gameView ? createMinimap(gameView) : null;
 
   function onKeyV(event) {
     if (event.code !== "KeyV" || event.repeat) return;
@@ -125,6 +128,9 @@ export function createStreetScene(context) {
   window.addEventListener("keydown", onKeyV);
 
   function update(dt) {
+    lighting.update(dt);
+    if (scene.background && scene.background.isColor) scene.background.copy(lighting.skyColor);
+    if (scene.fog) scene.fog.color.copy(lighting.fogColor);
     spawn.update(dt);
     events.update(dt);
     atmosphere.update(dt, {
@@ -135,6 +141,7 @@ export function createStreetScene(context) {
     });
     const crouch = events.isCrouching() || atmosphere.isCrouching();
     avatar.tick(dt, crouch);
+    if (minimap) minimap.update(avatar.player);
     people.update(dt, avatar.player, events.peopleState());
     const quake = events.shakeOffset();
     const air = atmosphere.shakeOffset();
@@ -154,11 +161,15 @@ export function createStreetScene(context) {
   placeFollowCamera(camera, avatar.player, 0, viewMode, false, { x: 0, z: 0 }, isWalkable, camDist);
 
   function dispose() {
+    if (minimap) minimap.dispose();
     window.removeEventListener("keydown", onKeyV);
     atmosphere.dispose();
     avatar.dispose();
     events.dispose();
-    for (const light of lights) scene.remove(light);
+    for (const light of lighting.lights) {
+      scene.remove(light);
+      light.dispose();
+    }
     scene.traverse((obj) => {
       if (obj.isInstancedMesh || obj.isMesh) {
         if (obj.geometry && !geometries.has(obj.geometry)) obj.geometry.dispose();

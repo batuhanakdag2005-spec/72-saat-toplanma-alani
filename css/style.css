@@ -864,3 +864,120 @@ body.in-game .page-content {
     transform: none;
   }
 }
+
+/* Giriş ekranı: deprem sonrası sokak görseli + koyu vignette (yalnızca oyun başlamadan önce) */
+body:not(.in-game) {
+  background-color: #090f1d;
+  background-image:
+    radial-gradient(ellipse 80% 75% at 50% 50%, rgba(9, 15, 29, 0.12) 0%, rgba(9, 15, 29, 0.3) 60%, rgba(9, 15, 29, 0.62) 100%),
+    linear-gradient(180deg, rgba(9, 15, 29, 0.35) 0%, rgba(9, 15, 29, 0.05) 40%, rgba(9, 15, 29, 0.4) 100%),
+    url("../assets/start-bg.jpg");
+  background-size: auto, auto, cover;
+  background-position: center, center, center;
+  background-repeat: no-repeat;
+  background-attachment: fixed, fixed, fixed;
+}
+
+body:not(.in-game) .start-card {
+  background-color: rgba(12, 19, 36, 0.8);
+}
+
+/* Sokak sahnesi: sol üstte canlı Rota Haritası */
+.minimap {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  z-index: 4;
+  width: 220px;
+  padding: 0.55rem 0.6rem 0.5rem;
+  color: #e2e8f0;
+  background-color: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(226, 232, 240, 0.18);
+  border-radius: 14px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(12px);
+  pointer-events: none;
+  user-select: none;
+}
+
+.minimap-title {
+  margin: 0 0 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #67e8f9;
+}
+
+.minimap-canvas {
+  display: block;
+  width: 100%;
+  height: 250px;
+  border-radius: 10px;
+  background-color: rgba(9, 15, 29, 0.55);
+}
+
+.minimap-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.6rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.minimap-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.minimap-key {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 999px;
+}
+
+.minimap-key-route {
+  width: 0.95rem;
+  height: 0.22rem;
+  border-radius: 2px;
+  background-color: #facc15;
+  box-shadow: 0 0 6px rgba(250, 204, 21, 0.8);
+}
+
+.minimap-key-park {
+  background-color: #34d399;
+  box-shadow: 0 0 6px rgba(52, 211, 153, 0.8);
+}
+
+.minimap-key-player {
+  background-color: #38bdf8;
+  border: 1.5px solid #f8fafc;
+}
+
+@media (max-width: 720px) {
+  .minimap {
+    top: 0.6rem;
+    left: 0.6rem;
+    width: 132px;
+    padding: 0.4rem 0.45rem 0.35rem;
+    border-radius: 12px;
+  }
+
+  .minimap-title {
+    font-size: 0.66rem;
+  }
+
+  .minimap-canvas {
+    height: 150px;
+  }
+
+  .minimap-legend {
+    font-size: 0.6rem;
+  }
+}

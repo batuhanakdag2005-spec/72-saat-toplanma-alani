@@ -1,5 +1,5 @@
 import { createControls } from "./core/controls.js";
-import { createStreetScene } from "./scenes/street3d.js";
+import { createStreetScene } from "./scenes/street3d.js?v=3";
 import { createStreetEvent } from "./ui/streetEvent.js";
 import { createResultScreen } from "./ui/resultScreen.js";
 

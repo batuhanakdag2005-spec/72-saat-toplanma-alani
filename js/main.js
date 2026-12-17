@@ -6,7 +6,7 @@ import { createHouseScene } from "./scenes/house3d.js";
 import { createBag } from "./ui/bag.js";
 import { createPhone } from "./ui/phone.js";
 import { createExitDialog } from "./ui/exitDialog.js";
-import { beginStreet } from "./streetPhase.js";
+import { beginStreet } from "./streetPhase.js?v=3";
 
 const LEAVING_CARD_MS = 1500;
 let isGameStarted = false;
