@@ -11,6 +11,7 @@ import { createStreetEvents } from "./streetEvents.js";
 import { createStreetAtmosphere } from "./streetAtmosphere.js";
 import { createStreetPlayer } from "./streetPlayer.js";
 import { placeFollowCamera } from "../core/followCamera.js";
+import { createMinimap } from "../ui/minimap.js?v=3";
 
 function createSpawner(scene, trackGeometry, trackMaterial) {
   const box = new THREE.BoxGeometry(1, 1, 1);
@@ -115,6 +116,8 @@ export function createStreetScene(context) {
   const events = createStreetEvents(avatar.player, context, people);
   const atmosphere = createStreetAtmosphere(scene, context);
   const camDist = { value: 3.53 };
+  const gameView = document.getElementById("game-view");
+  const minimap = gameView ? createMinimap(gameView) : null;
 
   function onKeyV(event) {
     if (event.code !== "KeyV" || event.repeat) return;
@@ -135,6 +138,7 @@ export function createStreetScene(context) {
     });
     const crouch = events.isCrouching() || atmosphere.isCrouching();
     avatar.tick(dt, crouch);
+    if (minimap) minimap.update(avatar.player);
     people.update(dt, avatar.player, events.peopleState());
     const quake = events.shakeOffset();
     const air = atmosphere.shakeOffset();
@@ -154,6 +158,7 @@ export function createStreetScene(context) {
   placeFollowCamera(camera, avatar.player, 0, viewMode, false, { x: 0, z: 0 }, isWalkable, camDist);
 
   function dispose() {
+    if (minimap) minimap.dispose();
     window.removeEventListener("keydown", onKeyV);
     atmosphere.dispose();
     avatar.dispose();
